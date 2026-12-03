@@ -4,8 +4,10 @@ import { supabase } from '../lib/supabase';
 const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+const MAX_PDF_SIZE_MB = 20;
+const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
 
-export type StorageBucket = 'event-images' | 'project-images' | 'gallery-images' | 'team-images';
+export type StorageBucket = 'event-images' | 'project-images' | 'gallery-images' | 'team-images' | 'meeting-minutes';
 
 export interface UploadResult {
   url: string;
@@ -126,4 +128,45 @@ export async function uploadMultipleImages(
   }
 
   return results;
+}
+
+/**
+ * Validate and upload a meeting minutes PDF file to Supabase Storage.
+ */
+export async function uploadMeetingMinutes(
+  meetingId: string,
+  file: File
+): Promise<UploadResult> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  if (file.type !== 'application/pdf') {
+    throw new Error(`Invalid file type: ${file.type}. Please upload a PDF file.`);
+  }
+  if (file.size > MAX_PDF_SIZE_BYTES) {
+    throw new Error(`PDF is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_PDF_SIZE_MB} MB.`);
+  }
+
+  const storagePath = generateSafeStoragePath('meeting-minutes', meetingId, file);
+
+  const { error: uploadError } = await supabase.storage
+    .from('meeting-minutes')
+    .upload(storagePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw new Error(`Upload failed: ${uploadError.message}`);
+  }
+
+  const { data: urlData } = supabase.storage.from('meeting-minutes').getPublicUrl(storagePath);
+
+  if (!urlData?.publicUrl) {
+    throw new Error('Failed to get public URL after upload.');
+  }
+
+  return {
+    url: urlData.publicUrl,
+    storagePath,
+  };
 }

@@ -283,15 +283,26 @@ export async function adminGetEventStats(): Promise<{
   published: number;
   draft: number;
   archived: number;
+  upcoming: number;
 }> {
-  if (!supabase) return { total: 0, published: 0, draft: 0, archived: 0 };
-  const { data, error } = await supabase.from('events').select('status');
-  if (error) return { total: 0, published: 0, draft: 0, archived: 0 };
+  if (!supabase) return { total: 0, published: 0, draft: 0, archived: 0, upcoming: 0 };
+  const { data, error } = await supabase
+    .from('events')
+    .select('status, event_status, event_date');
+  if (error) return { total: 0, published: 0, draft: 0, archived: 0, upcoming: 0 };
   const events = data ?? [];
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const upcoming = events.filter((e: any) => {
+    if (e.status === 'archived') return false;
+    if (e.event_status === 'upcoming') return true;
+    if (e.event_status === 'past') return false;
+    return Boolean(e.event_date && e.event_date >= todayStr);
+  }).length;
   return {
     total: events.length,
     published: events.filter((e) => e.status === 'published').length,
     draft: events.filter((e) => e.status === 'draft').length,
     archived: events.filter((e) => e.status === 'archived').length,
+    upcoming,
   };
 }

@@ -99,15 +99,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!supabase) {
-      const stored = localStorage.getItem('lia_demo_auth');
-      if (stored) {
-        try {
-          const { user: storedUser, profile: storedProfile } = JSON.parse(stored);
-          setUser(storedUser);
-          setProfile(storedProfile);
-        } catch {
-          // ignore corrupted storage
+      if (import.meta.env.DEV) {
+        const stored = localStorage.getItem('lia_demo_auth');
+        if (stored) {
+          try {
+            const { user: storedUser, profile: storedProfile } = JSON.parse(stored);
+            setUser(storedUser);
+            setProfile(storedProfile);
+          } catch {
+            // ignore corrupted storage
+          }
         }
+      } else {
+        try {
+          localStorage.removeItem('lia_demo_auth');
+        } catch {}
       }
       setLoading(false);
       return;
@@ -142,6 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     if (!supabase) {
+      if (!import.meta.env.DEV) {
+        const msg = 'Authentication service is not configured for this environment.';
+        setError(msg);
+        throw new Error(msg);
+      }
       setError(null);
       setLoading(true);
       const mockUser = {

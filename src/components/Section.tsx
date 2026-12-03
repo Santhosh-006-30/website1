@@ -11,9 +11,9 @@ export function Section({ id, className = "", containerClassName = "", children 
   return (
     <section
       id={id}
-      className={`py-24 md:py-32 scroll-mt-28 relative ${className}`}
+      className={`py-16 md:py-24 scroll-mt-24 relative ${className}`}
     >
-      <div className={`max-w-7xl mx-auto px-6 ${containerClassName}`}>
+      <div className={`max-w-[1200px] mx-auto px-6 ${containerClassName}`}>
         {children}
       </div>
     </section>
@@ -36,17 +36,17 @@ export function SectionHeading({
   className = "",
 }: SectionHeadingProps) {
   return (
-    <div className={`mb-16 ${centered ? "text-center" : "text-left"} ${className}`}>
+    <div className={`mb-12 ${centered ? "text-center" : "text-left"} ${className}`}>
       {badge && (
-        <span className="inline-block text-xs font-semibold uppercase tracking-widest text-[#C9A961] mb-3">
+        <span className="inline-block font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961] mb-3">
           {badge}
         </span>
       )}
-      <h2 className="font-display font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#F5F1E8] tracking-tight leading-tight">
+      <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8] tracking-tight leading-tight">
         {title}
       </h2>
       {subtitle && (
-        <p className={`mt-4 text-base sm:text-lg text-[#8E9DAE] leading-relaxed ${centered ? "max-w-2xl mx-auto" : "max-w-2xl"}`}>
+        <p className={`mt-4 text-base text-[#8E9DAE] leading-relaxed ${centered ? "max-w-2xl mx-auto" : "max-w-2xl"}`}>
           {subtitle}
         </p>
       )}

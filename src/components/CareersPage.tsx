@@ -11,14 +11,12 @@ import {
   ExternalLink,
   ArrowRight,
   Filter,
-  Sparkles,
   ArrowLeft,
 } from 'lucide-react';
 import { getPublishedCareers } from '../services/careers';
 import type { Career } from '../types/supabase';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
 
 import { SEO } from './SEO';
 import { SITE_CONFIG, getCanonicalUrl } from '../config/site';
@@ -29,7 +27,6 @@ export const CareersPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedMode, setSelectedMode] = useState<string>('all');
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -105,7 +102,7 @@ export const CareersPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--lia-bg)] text-slate-900 dark:text-slate-100 selection:bg-[#D7B65A]/30 selection:text-[#B89432] dark:selection:text-[#E8D89A] flex flex-col">
+    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
       {/* Careers Hub SEO */}
       <SEO
         title="Careers & Opportunities"
@@ -115,7 +112,7 @@ export const CareersPage: React.FC = () => {
       />
 
       {/* Brand Navigation */}
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -133,19 +130,17 @@ export const CareersPage: React.FC = () => {
           </div>
 
           {/* Page Hero Header */}
-          <div className="relative rounded-3xl overflow-hidden p-8 sm:p-12 border border-white/10 bg-gradient-to-br from-[#10233D]/90 via-[#07111F] to-[#0d1c32]/80 shadow-2xl">
-            <div className="absolute top-0 right-0 -mt-8 -mr-8 w-96 h-96 bg-[#D7B65A]/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="relative z-10 max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D7B65A]/10 border border-[#D7B65A]/30 text-[#E8D89A] text-xs font-semibold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-[#D7B65A]" />
-                Youth Empowerment & Professional Growth
+          <div className="p-8 sm:p-10 border border-[rgba(245,241,232,0.12)] bg-[#0E1F38]">
+            <div className="max-w-3xl space-y-4">
+              <div className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                Youth Empowerment &amp; Professional Growth
               </div>
 
-              <h1 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+              <h1 className="font-display font-semibold text-3xl sm:text-5xl text-[#F5F1E8] tracking-tight leading-tight">
                 Careers &amp; Opportunities
               </h1>
 
-              <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p className="text-[#8E9DAE] text-sm sm:text-base leading-relaxed">
                 Connect with genuine, high-impact roles from verified organizations, corporate
                 partners, startup incubators, and fellowship initiatives. Curated for Rotaractors
                 and ambitious young professionals across District 3206 and beyond.
@@ -374,15 +369,8 @@ export const CareersPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Global Join Modal */}
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-
       {/* Footer */}
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

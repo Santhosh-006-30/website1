@@ -1,23 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Image as ImageIcon,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  ArrowLeft,
-  Layers,
-  Maximize2,
-  Calendar,
-  Grid3X3,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+import { X, ChevronLeft, ChevronRight, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { Navbar } from "./Navbar";
+import { Footer } from "./Footer";
 import { SEO } from "./SEO";
 import {
   getPublishedAlbumsWithImages,
+  getPublishedGalleryImages,
   type AlbumWithImages,
 } from "../services/gallery";
-import { getPublishedGalleryImages } from "../services/gallery";
 import type { GalleryImage } from "../types/supabase";
 import { GALLERY_ITEMS } from "../data/gallery";
 import type { GalleryItem } from "../types";
@@ -39,15 +29,13 @@ function staticToGalleryImage(s: GalleryItem): GalleryImage {
 }
 
 function normalizeGalleryImage(img: GalleryImage): GalleryImage {
-  if (img.image_url && img.image_url.trim() !== '') {
-    return img;
-  }
+  if (img.image_url && img.image_url.trim() !== "") return img;
   const match = GALLERY_ITEMS.find(
     (g) => g.id === img.id || g.title?.toLowerCase().trim() === img.title?.toLowerCase().trim()
   );
   return {
     ...img,
-    image_url: match?.image || '/assets/events/the-one.jpg',
+    image_url: match?.image || "/assets/events/the-one.jpg",
   };
 }
 
@@ -82,427 +70,388 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex, onClose }) =>
   if (!photo) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/92 backdrop-blur-xl"
-      />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#040812]/95">
       <button
+        type="button"
         onClick={onClose}
-        className="absolute top-3 right-3 sm:top-5 sm:right-5 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B65A]"
+        className="absolute top-4 right-4 z-20 p-2 border border-[rgba(245,241,232,0.12)] bg-[#07111F] text-[#F5F1E8] hover:border-[#C9A961] hover:text-[#C9A961] cursor-pointer"
         aria-label="Close lightbox"
       >
         <X className="w-5 h-5" />
       </button>
+
       {images.length > 1 && (
         <>
           <button
+            type="button"
             onClick={prev}
-            className="absolute left-2 sm:left-5 z-20 p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B65A]"
+            className="absolute left-3 sm:left-6 z-20 p-2.5 border border-[rgba(245,241,232,0.12)] bg-[#07111F] text-[#F5F1E8] hover:border-[#C9A961] hover:text-[#C9A961] cursor-pointer"
             aria-label="Previous photograph"
           >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
           <button
+            type="button"
             onClick={next}
-            className="absolute right-2 sm:right-5 z-20 p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B65A]"
+            className="absolute right-3 sm:right-6 z-20 p-2.5 border border-[rgba(245,241,232,0.12)] bg-[#07111F] text-[#F5F1E8] hover:border-[#C9A961] hover:text-[#C9A961] cursor-pointer"
             aria-label="Next photograph"
           >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+            <ChevronRight className="w-5 h-5" />
           </button>
         </>
       )}
-      <motion.div
-        key={currentIndex}
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.2 }}
-        className="relative max-w-4xl w-full z-10 flex flex-col items-center"
-      >
-        <div className="relative rounded-2xl overflow-hidden w-full max-h-[72vh] border border-white/20 shadow-2xl bg-black">
+
+      <div className="max-w-4xl w-full flex flex-col items-center space-y-4">
+        <div className="w-full max-h-[75vh] bg-[#040812] border border-[rgba(245,241,232,0.12)] flex items-center justify-center overflow-hidden">
           <img
             src={photo.image_url}
             alt={photo.title ?? "Gallery photo"}
-            className="max-h-[72vh] w-full object-contain"
-            loading="lazy"
+            className="max-h-[75vh] w-auto max-w-full object-contain"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/assets/events/the-one.jpg";
             }}
           />
         </div>
-        <div className="mt-4 text-center max-w-2xl w-full text-white space-y-1 px-4">
-          <div className="text-xs uppercase font-bold tracking-wider text-[#D7B65A]">
-            {photo.category}{photo.date ? ` • ${photo.date}` : ""}
-          </div>
+        <div className="text-center space-y-1 max-w-xl px-4">
+          <p className="font-nav text-[11px] uppercase tracking-[0.12em] text-[#C9A961]">
+            {photo.category}
+            {photo.date ? ` · ${photo.date}` : ""}
+          </p>
           {photo.title && (
-            <h3 className="font-heading font-bold text-lg sm:text-xl">{photo.title}</h3>
+            <h3 className="font-display text-xl text-[#F5F1E8]">{photo.title}</h3>
           )}
           {photo.caption && (
-            <p className="text-xs sm:text-sm text-slate-300">{photo.caption}</p>
+            <p className="text-sm text-[#8E9DAE]">{photo.caption}</p>
           )}
           {images.length > 1 && (
-            <p className="text-xs text-slate-500 mt-1">{currentIndex + 1} / {images.length}</p>
+            <p className="font-nav text-xs text-[#8E9DAE]">
+              {currentIndex + 1} / {images.length}
+            </p>
           )}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
-
-interface PhotoGridProps {
-  photos: GalleryImage[];
-  onOpen: (index: number) => void;
-}
-
-const PhotoGrid: React.FC<PhotoGridProps> = ({ photos, onOpen }) => {
-  if (photos.length === 0) {
-    return (
-      <div className="text-center py-16 text-slate-500">
-        <ImageIcon className="w-10 h-10 mx-auto mb-3 opacity-30" />
-        <p className="text-sm">No photos in this album yet.</p>
-      </div>
-    );
-  }
-  return (
-    <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-      {photos.map((photo, idx) => {
-        const isLarge = idx === 0 || idx === 5 || idx === 10;
-        return (
-          <motion.div
-            layout
-            key={photo.id}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.3, delay: Math.min(idx * 0.04, 0.3) }}
-            onClick={() => onOpen(idx)}
-            className={`group relative rounded-2xl overflow-hidden glass-card border border-white/10 cursor-pointer shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300 bg-[#07111F] ${isLarge ? "sm:col-span-2 aspect-[16/9]" : "aspect-[16/9]"}`}
-          >
-            <img
-              src={photo.image_url}
-              alt={photo.title ?? "Gallery photo"}
-              loading="eager"
-              decoding="async"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = "/assets/events/the-one.jpg";
-              }}
-              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07111F] via-[#07111F]/20 to-transparent opacity-70 group-hover:opacity-90 transition-opacity" />
-            <div className="absolute top-3 left-3">
-              <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#07111F]/80 text-[#D7B65A] border border-[#D7B65A]/30 backdrop-blur-md">
-                {photo.category}
-              </span>
-            </div>
-            <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <Maximize2 className="w-3.5 h-3.5" />
-            </div>
-            <div className="absolute bottom-3 left-3 right-3">
-              {photo.date && (
-                <div className="flex items-center space-x-1 text-[10px] text-slate-400 mb-0.5">
-                  <Calendar className="w-3 h-3 text-[#D7B65A]" />
-                  <span>{photo.date}</span>
-                </div>
-              )}
-              {photo.title && (
-                <h4 className="font-heading font-bold text-white text-sm sm:text-base leading-snug group-hover:text-[#E8D89A] transition-colors line-clamp-2">
-                  {photo.title}
-                </h4>
-              )}
-            </div>
-          </motion.div>
-        );
-      })}
-    </motion.div>
-  );
-};
-
-type ViewMode = "albums" | "all";
 
 export const GalleryPage = () => {
   const [albums, setAlbums] = useState<AlbumWithImages[]>([]);
   const [allPhotos, setAllPhotos] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("albums");
+  const [viewMode, setViewMode] = useState<"all" | "albums">("all");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxPhotos, setLightboxPhotos] = useState<GalleryImage[]>([]);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
     let mounted = true;
     (async () => {
       try {
         setLoading(true);
-        const albumData = await getPublishedAlbumsWithImages();
-        const flatImages = await getPublishedGalleryImages();
+        const [albumData, flatImages] = await Promise.all([
+          getPublishedAlbumsWithImages(),
+          getPublishedGalleryImages(),
+        ]);
         if (!mounted) return;
         const normalizedAlbums = albumData.map((album) => ({
           ...album,
           images: album.images.map(normalizeGalleryImage),
         }));
         const normalizedFlat = flatImages.map(normalizeGalleryImage);
-        const hasDatabaseContent = normalizedAlbums.length > 0 || normalizedFlat.length > 0;
-        if (hasDatabaseContent) {
-          setAlbums(normalizedAlbums);
-          setAllPhotos(normalizedFlat.length > 0 ? normalizedFlat : GALLERY_ITEMS.map(staticToGalleryImage));
-        } else {
+        setAlbums(normalizedAlbums);
+        if (normalizedAlbums.length > 0) {
+          setViewMode("albums");
+        }
+        setAllPhotos(
+          normalizedFlat.length > 0
+            ? normalizedFlat
+            : GALLERY_ITEMS.map(staticToGalleryImage)
+        );
+      } catch {
+        if (mounted) {
           setAllPhotos(GALLERY_ITEMS.map(staticToGalleryImage));
         }
-      } catch (err) {
-        if (!mounted) return;
-        console.error("[GalleryPage] fetch error:", err);
-        setError("Could not load gallery. Using local archive.");
-        setAllPhotos(GALLERY_ITEMS.map(staticToGalleryImage));
       } finally {
         if (mounted) setLoading(false);
       }
     })();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const allCategories = ["ALL", ...Array.from(new Set(allPhotos.map((p) => p.category).filter(Boolean)))];
-  const filteredAllPhotos = activeCategory === "ALL" ? allPhotos : allPhotos.filter((p) => p.category === activeCategory);
+  const allCategories = [
+    "ALL",
+    ...Array.from(new Set(allPhotos.map((p) => p.category).filter(Boolean))),
+  ];
+  const filteredAllPhotos =
+    activeCategory === "ALL"
+      ? allPhotos
+      : allPhotos.filter((p) => p.category === activeCategory);
 
-  const openLightboxForAlbum = (album: AlbumWithImages, imgIdx: number) => {
-    setLightboxPhotos(album.images);
-    setLightboxIndex(imgIdx);
-  };
-  const openLightboxForAll = (idx: number) => {
-    setLightboxPhotos(filteredAllPhotos);
+  const openLightbox = (photos: GalleryImage[], idx: number) => {
+    setLightboxPhotos(photos);
     setLightboxIndex(idx);
   };
-  const closeLightbox = () => {
-    setLightboxIndex(null);
-    setLightboxPhotos([]);
-  };
-
-  const totalImages = albums.reduce((acc, a) => acc + a.images.length, 0) || allPhotos.length;
 
   return (
-    <>
+    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
       <SEO
-        title="Community Gallery"
-        description="Browse the visual archive of the Rotaract Club of Lead India Ahead — events, projects, community service, and leadership moments captured across MAAYON 2026-27."
+        title="Gallery | Rotaract Club of Lead India Ahead"
+        description="Photo archive of events, community service projects, and leadership moments of the Rotaract Club of Lead India Ahead."
         canonicalPath="/gallery"
-        ogType="website"
       />
-      <div className="min-h-screen bg-[var(--lia-bg)] text-slate-900 dark:text-white">
-        <section className="relative pt-28 pb-10 sm:pt-36 sm:pb-14 overflow-hidden border-b border-white/5">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-[#D7B65A]/5 rounded-full blur-3xl pointer-events-none" />
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="flex items-center space-x-2 text-xs text-slate-500 mb-6">
-              <Link to="/" className="hover:text-[#D7B65A] transition-colors">Home</Link>
-              <span>/</span>
-              <span className="text-slate-300">Gallery</span>
+
+      <Navbar />
+
+      <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
+        <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+            <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+              Visual Archive
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
+              Photo <em className="italic font-normal">gallery</em>
+            </h1>
+            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+              Moments from installations, grassroots sports championships, health drives, and
+              fellowship gatherings.
+            </p>
+
+            {/* View Toggle */}
+            <div className="pt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("all");
+                  setSelectedAlbumId(null);
+                }}
+                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                  viewMode === "all"
+                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                }`}
+              >
+                All Photos ({allPhotos.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("albums");
+                  setSelectedAlbumId(null);
+                }}
+                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                  viewMode === "albums"
+                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                }`}
+              >
+                By Album ({albums.length})
+              </button>
             </div>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div>
-                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-[#D7B65A] uppercase tracking-wider mb-4">
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  <span>Visual Archive</span>
-                </div>
-                <h1 className="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-none">
-                  COMMUNITY <span className="gold-gradient-text">GALLERY</span>
-                </h1>
-                <p className="mt-3 text-slate-400 text-sm sm:text-base max-w-xl">
-                  A curated visual chronicle of moments that define our journey — events, projects, leadership and service.
-                </p>
-              </div>
-              {!loading && (
-                <div className="flex items-center gap-4 sm:gap-6 shrink-0">
-                  {albums.length > 0 && (
-                    <div className="text-center">
-                      <div className="text-2xl font-extrabold text-[#D7B65A]">{albums.length}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-wider">Albums</div>
-                    </div>
-                  )}
-                  <div className="text-center">
-                    <div className="text-2xl font-extrabold text-white">{totalImages}</div>
-                    <div className="text-[10px] text-slate-400 uppercase tracking-wider">Photos</div>
-                  </div>
-                </div>
-              )}
-            </div>
-            {albums.length > 0 && (
-              <div className="mt-8 flex items-center gap-2">
-                <button
-                  onClick={() => { setViewMode("albums"); setSelectedAlbumId(null); }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${viewMode === "albums" ? "bg-[#D7B65A] text-[#07111F]" : "bg-white/5 text-slate-300 hover:text-white border border-white/10"}`}
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  By Album
-                </button>
-                <button
-                  onClick={() => { setViewMode("all"); setSelectedAlbumId(null); }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${viewMode === "all" ? "bg-[#D7B65A] text-[#07111F]" : "bg-white/5 text-slate-300 hover:text-white border border-white/10"}`}
-                >
-                  <Grid3X3 className="w-3.5 h-3.5" />
-                  All Photos
-                </button>
-              </div>
-            )}
           </div>
         </section>
 
-        <section className="py-12 sm:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            {error && (
-              <div className="mb-6 px-4 py-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-                <span>Warning:</span>
-                <span>{error}</span>
-              </div>
-            )}
-            {loading && (
-              <div className="flex flex-col items-center justify-center py-24 gap-4">
-                <div className="w-10 h-10 rounded-full border-2 border-[#D7B65A]/20 border-t-[#D7B65A] animate-spin" />
-                <p className="text-slate-400 text-sm">Loading gallery...</p>
-              </div>
-            )}
-
-            {!loading && viewMode === "albums" && !selectedAlbumId && (
-              <>
-                {albums.length === 0 ? (
-                  <div>
-                    <p className="text-slate-400 text-sm mb-8">Browse all curated event and project photographs below.</p>
-                    <PhotoGrid photos={allPhotos} onOpen={openLightboxForAll} />
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {albums.map((album) => {
-                      const cover = album.cover_image_url ?? album.images[0]?.image_url ?? null;
-                      return (
-                        <motion.div
-                          key={album.id}
-                          initial={{ opacity: 0, y: 16 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.35 }}
-                          onClick={() => setSelectedAlbumId(album.id)}
-                          className="group relative rounded-2xl overflow-hidden glass-card border border-white/10 cursor-pointer shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300 aspect-[16/9] bg-[#07111F]"
-                        >
+        <section className="py-12 md:py-16">
+          <div className="max-w-[1200px] mx-auto px-6">
+            {loading ? (
+              <div className="py-16 text-center text-sm text-[#8E9DAE]">Loading gallery…</div>
+            ) : viewMode === "albums" && !selectedAlbumId ? (
+              albums.length === 0 ? (
+                <div className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] p-10 space-y-4">
+                  <h2 className="font-display text-2xl font-semibold text-[#F5F1E8]">
+                    No albums published yet
+                  </h2>
+                  <p className="text-sm text-[#8E9DAE] max-w-xl">
+                    Albums curated in the admin CMS will appear here. Browse all archived club
+                    photographs in the All Photos tab.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("all")}
+                    className="lia-btn-outline px-5 py-2.5 text-xs cursor-pointer"
+                  >
+                    View All Photos →
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {albums.map((album) => {
+                    const cover =
+                      album.cover_image_url ?? album.images[0]?.image_url ?? null;
+                    return (
+                      <article
+                        key={album.id}
+                        onClick={() => setSelectedAlbumId(album.id)}
+                        className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors cursor-pointer flex flex-col justify-between"
+                      >
+                        <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
                           {cover ? (
-                            <img src={cover} alt={album.name} loading="lazy" className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105" />
+                            <img
+                              src={cover}
+                              alt={album.name}
+                              className="w-full h-full object-cover object-center"
+                            />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-[#10233D] to-[#07111F] flex items-center justify-center">
-                              <ImageIcon className="w-12 h-12 text-white/10" />
+                            <div className="w-full h-full flex items-center justify-center">
+                              <ImageIcon className="w-10 h-10 text-[#8E9DAE]" />
                             </div>
                           )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#07111F] via-[#07111F]/30 to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
-                          <div className="absolute top-3 right-3">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#07111F]/80 text-[#D7B65A] border border-[#D7B65A]/30 backdrop-blur-md">
-                              {album.images.length} photo{album.images.length !== 1 ? "s" : ""}
-                            </span>
-                          </div>
-                          <div className="absolute bottom-4 left-4 right-4">
-                            <h2 className="font-heading font-bold text-white text-base sm:text-lg leading-snug group-hover:text-[#E8D89A] transition-colors">
-                              {album.name}
-                            </h2>
-                            {album.description && (
-                              <p className="text-xs text-slate-300 mt-0.5 line-clamp-2">{album.description}</p>
-                            )}
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-
-            {!loading && viewMode === "albums" && selectedAlbumId && (() => {
-              const album = albums.find((a) => a.id === selectedAlbumId);
-              if (!album) return null;
-              return (
-                <div>
-                  <button
-                    onClick={() => setSelectedAlbumId(null)}
-                    className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#D7B65A] transition-colors mb-8 group"
-                  >
-                    <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                    All Albums
-                  </button>
-                  <div className="mb-8">
-                    <h2 className="font-heading font-bold text-2xl sm:text-3xl text-white">{album.name}</h2>
-                    {album.description && (
-                      <p className="text-slate-400 text-sm mt-1 max-w-2xl">{album.description}</p>
-                    )}
-                    <p className="text-xs text-slate-500 mt-1">
-                      {album.images.length} photograph{album.images.length !== 1 ? "s" : ""}
-                    </p>
-                  </div>
-                  <PhotoGrid photos={album.images} onOpen={(idx) => openLightboxForAlbum(album, idx)} />
+                        </div>
+                        <div className="p-5 space-y-2">
+                          <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#C9A961]">
+                            {album.images.length} photo{album.images.length === 1 ? "" : "s"}
+                          </span>
+                          <h2 className="font-display text-xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors">
+                            {album.name}
+                          </h2>
+                          {album.description && (
+                            <p className="text-sm text-[#8E9DAE] line-clamp-2">
+                              {album.description}
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
-              );
-            })()}
+              )
+            ) : viewMode === "albums" && selectedAlbumId ? (
+              (() => {
+                const album = albums.find((a) => a.id === selectedAlbumId);
+                if (!album) return null;
+                return (
+                  <div className="space-y-8">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAlbumId(null)}
+                      className="inline-flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] cursor-pointer"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                      <span>All Albums</span>
+                    </button>
 
-            {!loading && viewMode === "all" && (
-              <div>
+                    <div className="space-y-2">
+                      <h2 className="font-display text-3xl font-semibold text-[#F5F1E8]">
+                        {album.name}
+                      </h2>
+                      {album.description && (
+                        <p className="text-sm text-[#8E9DAE] max-w-2xl">{album.description}</p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {album.images.map((photo, idx) => (
+                        <div
+                          key={photo.id}
+                          onClick={() => openLightbox(album.images, idx)}
+                          className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors cursor-pointer"
+                        >
+                          <div className="aspect-[16/10] bg-[#040812] overflow-hidden">
+                            <img
+                              src={photo.image_url}
+                              alt={photo.title ?? album.name}
+                              className="w-full h-full object-cover object-center"
+                            />
+                          </div>
+                          {(photo.title || photo.date) && (
+                            <div className="p-4 space-y-1">
+                              {photo.date && (
+                                <p className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#C9A961]">
+                                  {photo.date}
+                                </p>
+                              )}
+                              {photo.title && (
+                                <h3 className="font-display text-base font-semibold text-[#F5F1E8]">
+                                  {photo.title}
+                                </h3>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()
+            ) : (
+              <div className="space-y-8">
                 {allCategories.length > 1 && (
-                  <div className="flex flex-wrap gap-2 mb-8">
+                  <div className="flex flex-wrap gap-2">
                     {allCategories.map((cat) => (
                       <button
                         key={cat}
+                        type="button"
                         onClick={() => setActiveCategory(cat)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${activeCategory === cat ? "bg-[#D7B65A] text-[#07111F] shadow-lg shadow-[#D7B65A]/20" : "bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border border-white/5"}`}
+                        className={`px-4 py-2 font-nav text-xs font-semibold uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
+                          activeCategory === cat
+                            ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                            : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                        }`}
                       >
                         {cat}
                       </button>
                     ))}
                   </div>
                 )}
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeCategory}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <PhotoGrid photos={filteredAllPhotos} onOpen={openLightboxForAll} />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            )}
 
-            {!loading && albums.length === 0 && viewMode === "albums" && allPhotos.length === 0 && (
-              <div className="text-center py-24 space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
-                  <ImageIcon className="w-8 h-8 text-slate-500" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredAllPhotos.map((photo, idx) => (
+                    <article
+                      key={photo.id}
+                      onClick={() => openLightbox(filteredAllPhotos, idx)}
+                      className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors cursor-pointer"
+                    >
+                      <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
+                        <img
+                          src={photo.image_url}
+                          alt={photo.title ?? "Gallery photo"}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = "/assets/events/the-one.jpg";
+                          }}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C9A961]">
+                            {photo.category}
+                          </span>
+                          {photo.date && (
+                            <span className="font-nav text-[11px] text-[#8E9DAE]">
+                              {photo.date}
+                            </span>
+                          )}
+                        </div>
+                        {photo.title && (
+                          <h2 className="font-display text-lg font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors">
+                            {photo.title}
+                          </h2>
+                        )}
+                        {photo.caption && (
+                          <p className="text-xs text-[#8E9DAE] line-clamp-2">{photo.caption}</p>
+                        )}
+                      </div>
+                    </article>
+                  ))}
                 </div>
-                <h3 className="text-lg font-semibold text-slate-300">No Photographs Match Your Filter</h3>
-                <p className="text-slate-500 text-sm max-w-sm mx-auto">
-                  Select a different category above to explore our full photo archive.
-                </p>
-                <Link to="/" className="inline-flex items-center gap-2 mt-4 text-sm text-[#D7B65A] hover:underline">
-                  <ArrowLeft className="w-4 h-4" />
-                  Back to Home
-                </Link>
               </div>
             )}
           </div>
         </section>
+      </main>
 
-        <div className="border-t border-white/5 py-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <Link to="/" className="flex items-center gap-2 text-sm text-slate-400 hover:text-[#D7B65A] transition-colors group">
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-              Back to Home
-            </Link>
-            <p className="text-xs text-slate-600 text-center">Rotaract Club of Lead India Ahead - MAAYON 2026-27</p>
-          </div>
-        </div>
-      </div>
+      <Footer />
 
-      <AnimatePresence>
-        {lightboxIndex !== null && lightboxPhotos.length > 0 && (
-          <Lightbox images={lightboxPhotos} initialIndex={lightboxIndex} onClose={closeLightbox} />
-        )}
-      </AnimatePresence>
-    </>
+      {lightboxIndex !== null && lightboxPhotos.length > 0 && (
+        <Lightbox
+          images={lightboxPhotos}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
+    </div>
   );
 };

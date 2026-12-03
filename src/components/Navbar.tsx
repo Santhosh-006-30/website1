@@ -1,22 +1,85 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight, Shield, Sun, Moon, Search } from "lucide-react";
-import { CLUB_INFO } from "../data/club";
-import { useTheme } from "../contexts/ThemeContext";
+import { useState, useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, ChevronDown } from "lucide-react";
+
+interface DropdownItem {
+  label: string;
+  to: string;
+}
+
+interface NavItem {
+  label: string;
+  to: string;
+  matchPaths?: string[];
+  dropdown?: DropdownItem[];
+}
 
 interface NavbarProps {
-  onOpenJoinModal: () => void;
+  onOpenJoinModal?: () => void;
   onOpenSearch?: () => void;
 }
 
-export const Navbar = ({ onOpenJoinModal, onOpenSearch }: NavbarProps) => {
+const NAV_ITEMS: NavItem[] = [
+  { label: "HOME", to: "/", matchPaths: ["/"] },
+  { label: "ABOUT", to: "/about", matchPaths: ["/about", "/impact"] },
+  {
+    label: "TEAM",
+    to: "/team",
+    matchPaths: ["/team"],
+    dropdown: [
+      { label: "Executive Council", to: "/team#executive" },
+      { label: "General Board", to: "/team#general" },
+      { label: "Full Directory", to: "/team" },
+    ],
+  },
+  {
+    label: "EVENTS",
+    to: "/events",
+    matchPaths: ["/events"],
+    dropdown: [
+      { label: "Upcoming Events", to: "/events?tab=upcoming" },
+      { label: "Past Events", to: "/events?tab=past" },
+      { label: "Club Meetings", to: "/events?tab=meetings" },
+    ],
+  },
+  {
+    label: "PROJECTS",
+    to: "/projects",
+    matchPaths: ["/projects"],
+    dropdown: [
+      { label: "All Projects", to: "/projects" },
+      { label: "Community & Sports", to: "/projects?category=COMMUNITY" },
+      { label: "Health & Wellness", to: "/projects?category=HEALTH" },
+      { label: "Sports Development", to: "/projects?category=SPORTS" },
+    ],
+  },
+  {
+    label: "FLAGSHIPS",
+    to: "/flagships",
+    matchPaths: ["/flagships"],
+    dropdown: [
+      { label: "All Flagship Programmes", to: "/flagships" },
+      { label: "Project DHEEMA", to: "/flagships#dheema" },
+      { label: "Mann Shakthi / Mind Matters", to: "/flagships#mann-shakthi-mind-matters" },
+      { label: "Nalaya Vidiyal", to: "/flagships#nalaya-vidiyal" },
+      { label: "5-A-Side Kids Football", to: "/flagships#kids-football-tournament" },
+    ],
+  },
+  { label: "GALLERY", to: "/gallery", matchPaths: ["/gallery"] },
+  { label: "CONTACT", to: "/contact", matchPaths: ["/contact"] },
+];
+
+export const Navbar = (_props: NavbarProps) => {
   const location = useLocation();
-  const isHomepage = location.pathname === "/";
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
-  const { theme, toggleTheme } = useTheme();
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setOpenDropdown(null);
+  }, [location.pathname, location.search, location.hash]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -26,6 +89,7 @@ export const Navbar = ({ onOpenJoinModal, onOpenSearch }: NavbarProps) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileMenuOpen(false);
+        setOpenDropdown(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -36,296 +100,230 @@ export const Navbar = ({ onOpenJoinModal, onOpenSearch }: NavbarProps) => {
   }, [mobileMenuOpen]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-
-      if (!isHomepage) return;
-
-      const sections = [
-        "about", "impact", "what-we-do", "projects", "maayon",
-        "events", "journey", "leadership", "gallery", "contact",
-      ];
-      const scrollPosition = window.scrollY + 200;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
       }
     };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isHomepage]);
-
-  const navItems = [
-    { name: "About", targetId: "about" },
-    { name: "Impact", targetId: "impact" },
-    { name: "Projects", targetId: "projects" },
-    { name: "MAAYON", targetId: "maayon" },
-    { name: "Events", targetId: "events" },
-    { name: "Careers", path: "/careers" },
-    { name: "Journey", targetId: "journey" },
-    { name: "Team", targetId: "leadership" },
-    { name: "Gallery", targetId: "gallery" },
-    { name: "Contact", targetId: "contact" },
-  ];
-
-  const getHref = (item: typeof navItems[number]) => {
-    if (item.path) return item.path;
-    if (isHomepage) return `#${item.targetId}`;
-    if (item.targetId === "impact") return "/impact";
-    if (item.targetId === "leadership") return "/team";
-    return `/#${item.targetId}`;
-  };
-
-  const isItemActive = (item: typeof navItems[number]) => {
-    const isCareers = Boolean(item.path);
-    const isSubpageActive =
-      (item.targetId === "events" && location.pathname.startsWith("/events")) ||
-      (item.targetId === "projects" && location.pathname.startsWith("/projects")) ||
-      (item.targetId === "gallery" && location.pathname.startsWith("/gallery")) ||
-      (item.targetId === "impact" && location.pathname.startsWith("/impact")) ||
-      (item.targetId === "leadership" && location.pathname.startsWith("/team"));
-    return isCareers
-      ? location.pathname.startsWith("/careers")
-      : isSubpageActive || (isHomepage && activeSection === item.targetId);
+  const isItemActive = (item: NavItem) => {
+    if (item.to === "/") {
+      return location.pathname === "/";
+    }
+    return (item.matchPaths || [item.to]).some((p) =>
+      location.pathname.startsWith(p)
+    );
   };
 
   return (
-    <>
-      {/* Floating Liquid Glass Navigation Capsule Container */}
-      <header
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-      >
-        <div
-          className={`w-full px-4 sm:px-8 py-3.5 sm:py-4 transition-all duration-300 flex items-center justify-between ${
-            isScrolled
-              ? "bg-[#07111F]/70 backdrop-blur-md border-b border-white/10 shadow-lg"
-              : "bg-transparent border-b border-transparent"
-          }`}
+    <header
+      ref={navRef}
+      className="fixed top-0 left-0 right-0 z-50 bg-[#07111F]/95 border-b border-[rgba(245,241,232,0.12)]"
+    >
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+        {/* Logo Left */}
+        <Link
+          to="/"
+          className="flex items-center gap-3 shrink-0 focus-ring py-1"
+          aria-label="Rotaract Club of Lead India Ahead — Home"
         >
-          {/* Logo & TEAM LIA Identity */}
-          <a
-            href={isHomepage ? "#hero" : "/#hero"}
-            className="flex items-center space-x-2 sm:space-x-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D7B65A] rounded-full p-0.5 min-w-0"
-            aria-label="Rotaract Club of Lead India Ahead — Home"
-          >
-            <div className="relative shrink-0 flex items-center justify-center p-1 rounded-full bg-slate-900/5 dark:bg-white/5 border border-slate-900/10 dark:border-white/10 group-hover:border-[#D7B65A]/50 transition-colors">
-              <img
-                src="/assets/logos/lia-shield.png"
-                alt="Rotaract Club of Lead India Ahead shield crest"
-                loading="eager"
-                decoding="async"
-                className="h-7 sm:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center space-x-1.5">
-                <span className="font-heading font-extrabold text-slate-900 dark:text-white text-xs sm:text-sm lg:text-base tracking-tight group-hover:text-[#B89432] dark:group-hover:text-[#E8D89A] transition-colors truncate">
-                  TEAM LIA
-                </span>
-                <span className="hidden xs:inline-flex items-center px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#D7B65A]/15 text-[#B89432] dark:text-[#E8D89A] border border-[#D7B65A]/40 rounded-full shrink-0">
-                  2026–27
-                </span>
-              </div>
-              <span className="hidden sm:inline-block text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-tight truncate">
-                Rotaract Club of Lead India Ahead
-              </span>
-            </div>
-          </a>
-
-          {/* Desktop Floating Liquid Navigation Pill Links */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden lg:flex items-center space-x-0.5 bg-slate-900/[0.03] dark:bg-white/[0.04] border border-slate-900/8 dark:border-white/10 backdrop-blur-xl px-2 py-1 rounded-full shadow-inner"
-          >
-            {navItems.map((item) => {
-              const isActive = isItemActive(item);
-              const href = getHref(item);
-
-              return (
-                <a
-                  key={item.name}
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors relative focus-ring ${
-                    isActive
-                      ? "text-slate-900 dark:text-white font-bold"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/5"
-                  }`}
-                >
-                  <span className="relative z-10">{item.name}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeLiquidGlassPill"
-                      className="absolute inset-0 bg-gradient-to-r from-[#D7B65A]/25 via-[#EAF1FF] to-[#174EA6]/15 dark:from-[#D7B65A]/25 dark:via-[#E8D89A]/20 dark:to-[#174EA6]/25 border border-[#D7B65A]/50 rounded-full shadow-sm"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right Action CTAs — desktop */}
-          <div className="hidden sm:flex items-center space-x-2">
-            {/* Search button */}
-            <button
-              onClick={onOpenSearch}
-              className="p-2 rounded-full glass-subtle border border-slate-900/10 dark:border-white/12 text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:scale-105 active:scale-95 transition-all cursor-pointer focus-ring shrink-0"
-              aria-label="Search (Ctrl+K)"
-              title="Search (Ctrl+K)"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full glass-subtle border border-slate-900/10 dark:border-white/12 text-[#B89432] dark:text-[#D7B65A] hover:scale-105 active:scale-95 transition-all cursor-pointer focus-ring shrink-0"
-              aria-label={`Switch to ${theme === "dark" ? "light crystal glass" : "dark liquid glass"} theme`}
-              title={`Switch to ${theme === "dark" ? "light crystal glass" : "dark liquid glass"} theme`}
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-[#D7B65A]" />
-              ) : (
-                <Moon className="w-4 h-4 text-[#174EA6]" />
-              )}
-            </button>
-
-            <a
-              href={isHomepage ? "#leadership" : "/team"}
-              className="hidden xl:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-slate-900/5 dark:bg-white/5 border border-slate-900/10 dark:border-white/10 text-xs text-[#B89432] dark:text-[#E8D89A] hover:bg-slate-900/10 dark:hover:bg-white/10 hover:border-[#D7B65A]/40 transition-all group shrink-0 focus-ring font-semibold"
-              aria-label="Explore Team LIA 2026–27"
-            >
-              <Shield className="w-3.5 h-3.5 text-[#B89432] dark:text-[#D7B65A]" aria-hidden="true" />
-              <span className="font-semibold text-[11px] tracking-wide">TEAM LIA</span>
-            </a>
-
-            <button
-              onClick={onOpenJoinModal}
-              className="btn-liquid-primary px-4 py-1.5 sm:py-2 text-xs font-bold uppercase tracking-wider rounded-full flex items-center space-x-1.5 active:scale-95 cursor-pointer focus-ring shrink-0 shadow-sm"
-            >
-              <span>Join Us</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+          <img
+            src="/assets/logos/lia-shield.png"
+            alt="Rotaract Club of Lead India Ahead shield"
+            loading="eager"
+            decoding="async"
+            className="h-9 sm:h-10 w-auto object-contain"
+          />
+          <div className="flex flex-col leading-tight">
+            <span className="font-nav font-bold text-xs sm:text-sm tracking-[0.12em] uppercase text-[#F5F1E8]">
+              TEAM LIA
+            </span>
+            <span className="font-nav text-[10px] tracking-[0.06em] text-[#8E9DAE] hidden sm:block">
+              Rotaract Club of Lead India Ahead
+            </span>
           </div>
+        </Link>
 
-          {/* Mobile Navigation Trigger */}
-          <div className="flex items-center space-x-2 lg:hidden shrink-0">
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-full glass-subtle border border-white/12 text-[#D7B65A] active:scale-95 transition-transform cursor-pointer"
-              aria-label={`Switch to ${theme === "dark" ? "light crystal glass" : "dark liquid glass"} theme`}
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4 text-[#D7B65A]" />
-              ) : (
-                <Moon className="w-4 h-4 text-[#2457D6]" />
-              )}
-            </button>
+        {/* Desktop Nav Links (Rotaract GCT style) */}
+        <nav
+          aria-label="Main Navigation"
+          className="hidden lg:flex items-center gap-5 xl:gap-7"
+        >
+          {NAV_ITEMS.map((item) => {
+            const active = isItemActive(item);
+            const hasDropdown = Boolean(item.dropdown && item.dropdown.length > 0);
+            const isOpen = openDropdown === item.label;
 
-            <button
-              onClick={onOpenJoinModal}
-              className="sm:hidden px-3 py-1.5 text-xs font-bold text-[#040812] bg-[#D7B65A] rounded-full active:scale-95 transition-transform cursor-pointer"
-            >
-              Join
-            </button>
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full bg-white/5 border border-white/12 text-slate-300 hover:text-white focus-ring active:scale-95 cursor-pointer"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation-menu"
-              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            >
-              {mobileMenuOpen
-                ? <X className="w-5 h-5" aria-hidden="true" />
-                : <Menu className="w-5 h-5" aria-hidden="true" />
-              }
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Floating Mobile Glass Navigation Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            id="mobile-navigation-menu"
-            initial={{ opacity: 0, y: -20, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed top-20 inset-x-4 z-40 glass-floating rounded-3xl p-5 shadow-2xl lg:hidden max-h-[82vh] overflow-y-auto border border-white/16"
-          >
-            <div className="flex flex-col space-y-3">
-              {/* Mobile Identity Card */}
-              <div className="p-3 bg-white/5 border border-[#D7B65A]/30 rounded-2xl mb-1 flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <img
-                    src="/assets/logos/lia-shield.png"
-                    alt="Rotaract LIA"
-                    className="h-8 w-auto object-contain"
-                  />
-                  <div>
-                    <div className="text-xs font-bold text-white">TEAM LIA</div>
-                    <div className="text-[10px] text-[#D7B65A] font-semibold">Rotary Year 2026–27</div>
-                    <div className="text-[10px] text-slate-400">President: {CLUB_INFO.president.name}</div>
-                  </div>
-                </div>
-                <span className="text-[10px] font-bold text-[#D7B65A] bg-[#D7B65A]/15 px-2 py-0.5 rounded-full border border-[#D7B65A]/30">
-                  Dist. 3206
-                </span>
-              </div>
-
-              {/* Mobile Nav Links */}
-              <div className="grid grid-cols-2 gap-2">
-                {navItems.map((item) => {
-                  const isActive = isItemActive(item);
-                  const href = getHref(item);
-
-                  return (
-                    <a
-                      key={item.name}
-                      href={href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between border ${
-                        isActive
-                          ? "text-[#E8D89A] bg-[#D7B65A]/15 border-[#D7B65A]/40 shadow-sm"
-                          : "text-slate-300 hover:text-white bg-white/5 border-white/5"
+            return (
+              <div
+                key={item.label}
+                className="relative"
+                onMouseEnter={() => hasDropdown && setOpenDropdown(item.label)}
+                onMouseLeave={() => hasDropdown && setOpenDropdown(null)}
+              >
+                <div className="flex items-center gap-1">
+                  <Link
+                    to={item.to}
+                    aria-current={active ? "page" : undefined}
+                    className={`font-nav text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] py-2 border-b-2 transition-colors whitespace-nowrap ${
+                      active
+                        ? "text-[#C9A961] border-[#C9A961]"
+                        : "text-[#F5F1E8] border-transparent hover:text-[#C9A961]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                  {hasDropdown && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenDropdown(isOpen ? null : item.label)
+                      }
+                      aria-label={`Toggle ${item.label} submenu`}
+                      aria-expanded={isOpen}
+                      className={`p-0.5 transition-colors cursor-pointer ${
+                        active ? "text-[#C9A961]" : "text-[#8E9DAE] hover:text-[#C9A961]"
                       }`}
                     >
-                      <span>{item.name}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-                    </a>
-                  );
-                })}
-              </div>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
 
-              <div className="pt-3 border-t border-white/10">
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenJoinModal();
-                  }}
-                  className="w-full btn-liquid-primary py-3 text-center text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg"
-                >
-                  Join Rotaract LIA 2026–27
-                </button>
+                {hasDropdown && isOpen && (
+                  <div className="absolute top-full left-0 pt-2 w-56 z-50">
+                    <div className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] py-2">
+                      {item.dropdown!.map((sub) => (
+                        <Link
+                          key={sub.to}
+                          to={sub.to}
+                          onClick={() => setOpenDropdown(null)}
+                          className="block px-4 py-2 font-nav text-xs font-medium tracking-wide text-[#F5F1E8] hover:bg-[#152A4A] hover:text-[#C9A961] transition-colors"
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
+            );
+          })}
+        </nav>
+
+        {/* Right: Outlined JOIN Button + Mobile Trigger */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            to="/join"
+            className={`px-4 sm:px-5 py-2 font-nav text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] border transition-colors whitespace-nowrap ${
+              location.pathname.startsWith("/join")
+                ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                : "border-[#C9A961] text-[#C9A961] hover:bg-[#C9A961] hover:text-[#07111F]"
+            }`}
+          >
+            JOIN
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="lg:hidden p-2 border border-[rgba(245,241,232,0.12)] text-[#F5F1E8] hover:border-[#C9A961] hover:text-[#C9A961] transition-colors cursor-pointer"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation-menu"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-navigation-menu"
+          className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-0 bg-[#07111F] border-t border-[rgba(245,241,232,0.12)] overflow-y-auto z-40"
+        >
+          <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const active = isItemActive(item);
+              const hasDropdown = Boolean(item.dropdown && item.dropdown.length > 0);
+              const expanded = mobileExpanded === item.label;
+
+              return (
+                <div
+                  key={item.label}
+                  className="border-b border-[rgba(245,241,232,0.12)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <Link
+                      to={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`py-3.5 font-nav text-xs font-semibold uppercase tracking-[0.14em] flex-1 ${
+                        active ? "text-[#C9A961]" : "text-[#F5F1E8]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                    {hasDropdown && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMobileExpanded(expanded ? null : item.label)
+                        }
+                        aria-label={`Expand ${item.label}`}
+                        className="p-3 text-[#8E9DAE] hover:text-[#C9A961]"
+                      >
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
+                            expanded ? "rotate-180 text-[#C9A961]" : ""
+                          }`}
+                        />
+                      </button>
+                    )}
+                  </div>
+
+                  {hasDropdown && expanded && (
+                    <div className="pb-3 pl-4 space-y-1">
+                      {item.dropdown!.map((sub) => (
+                        <Link
+                          key={sub.to}
+                          to={sub.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block py-2 text-xs font-nav text-[#8E9DAE] hover:text-[#C9A961]"
+                        >
+                          {sub.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="pt-6">
+              <Link
+                to="/join"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block w-full py-3 text-center font-nav text-xs font-semibold uppercase tracking-[0.14em] border border-[#C9A961] text-[#C9A961] hover:bg-[#C9A961] hover:text-[#07111F] transition-colors"
+              >
+                Join Team LIA
+              </Link>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+          </div>
+        </div>
+      )}
+    </header>
   );
 };

@@ -15,7 +15,6 @@ import { getPublishedPostBySlug, getPublishedPosts } from '../services/posts';
 import type { Post } from '../types/supabase';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
 import { SEO } from './SEO';
 import { sanitizeHtml, calculateReadingTime } from '../lib/sanitizeHtml';
 import { getCanonicalUrl } from '../config/site';
@@ -26,7 +25,6 @@ export const PostDetailPage: React.FC = () => {
   const [relatedPosts, setRelatedPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -131,7 +129,7 @@ export const PostDetailPage: React.FC = () => {
         jsonLd={blogPostingJsonLd}
       />
 
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -340,12 +338,7 @@ export const PostDetailPage: React.FC = () => {
         </div>
       </main>
 
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

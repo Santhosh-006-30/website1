@@ -6,6 +6,8 @@ import { AdminLogin } from './AdminLogin';
 import { AdminDashboard } from './AdminDashboard';
 import { EventManager } from './events/EventManager';
 import { EventForm } from './events/EventForm';
+import { MeetingsManager } from './meetings/MeetingsManager';
+import { MeetingForm } from './meetings/MeetingForm';
 import { PostManager } from './posts/PostManager';
 import { PostForm } from './posts/PostForm';
 import { ProjectManager } from './projects/ProjectManager';
@@ -50,6 +52,11 @@ export const AdminApp: React.FC = () => {
         <Route path="events" element={<EventManager />} />
         <Route path="events/new" element={<EventForm />} />
         <Route path="events/:id/edit" element={<EventForm />} />
+
+        {/* Meetings CMS */}
+        <Route path="meetings" element={<MeetingsManager />} />
+        <Route path="meetings/new" element={<MeetingForm />} />
+        <Route path="meetings/:id/edit" element={<MeetingForm />} />
 
         {/* Posts CMS */}
         <Route path="posts" element={<PostManager />} />

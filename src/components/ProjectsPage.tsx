@@ -1,42 +1,47 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  FolderKanban,
-  Search,
-  ArrowRight,
-  TrendingUp,
-  ShieldCheck,
-} from 'lucide-react';
-import { PROJECTS } from '../data/projects';
-import type { Project as PublicProject } from '../types';
-import { getPublishedProjects } from '../services/projects';
-import { Navbar } from './Navbar';
-import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
-import { SEO } from './SEO';
-import { SITE_CONFIG, getCanonicalUrl, getAssetUrl } from '../config/site';
+import React, { useState, useEffect, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { PROJECTS } from "../data/projects";
+import type { Project as PublicProject } from "../types";
+import { getPublishedProjects } from "../services/projects";
+import { Navbar } from "./Navbar";
+import { Footer } from "./Footer";
+import { SEO } from "./SEO";
+import { SITE_CONFIG, getCanonicalUrl, getAssetUrl } from "../config/site";
 
 function mapDbProjectToPublicProject(dbProj: any): PublicProject {
-  // DB is the source of truth — static data only fills in genuinely missing fields
   const staticMatch = PROJECTS.find(
     (p) => p.id === dbProj.id || p.slug === dbProj.slug
   );
-  const dbImage = dbProj.cover_image_url && dbProj.cover_image_url.trim() !== '' ? dbProj.cover_image_url : null;
-  const staticImage = staticMatch?.image ?? '/assets/events/football.jpg';
+  const dbImage =
+    dbProj.cover_image_url && dbProj.cover_image_url.trim() !== ""
+      ? dbProj.cover_image_url
+      : null;
+  const staticImage = staticMatch?.image ?? "/assets/events/football.jpg";
   return {
     id: dbProj.id,
     title: dbProj.title,
     slug: dbProj.slug,
-    category: dbProj.category ?? staticMatch?.category ?? 'Community Service',
-    date: dbProj.project_date ?? `${dbProj.year ?? (staticMatch?.year ?? new Date().getFullYear())}`,
+    category: dbProj.category ?? staticMatch?.category ?? "Community Service",
+    date:
+      dbProj.project_date ??
+      `${dbProj.year ?? staticMatch?.year ?? new Date().getFullYear()}`,
     year: dbProj.year ?? staticMatch?.year ?? new Date().getFullYear(),
-    description: dbProj.description ?? staticMatch?.description ?? '',
-    shortDescription: dbProj.short_description ?? dbProj.description ?? staticMatch?.shortDescription ?? '',
+    description: dbProj.description ?? staticMatch?.description ?? "",
+    shortDescription:
+      dbProj.short_description ??
+      dbProj.description ??
+      staticMatch?.shortDescription ??
+      "",
     image: getAssetUrl(dbImage ?? staticImage),
-    featured: dbProj.featured !== null && dbProj.featured !== undefined ? Boolean(dbProj.featured) : Boolean(staticMatch?.featured),
-    impactMetrics: dbProj.impact_metrics ?? staticMatch?.impactMetrics ?? undefined,
-    collaborators: Array.isArray(dbProj.collaborators) ? dbProj.collaborators : (staticMatch?.collaborators ?? undefined),
+    featured:
+      dbProj.featured !== null && dbProj.featured !== undefined
+        ? Boolean(dbProj.featured)
+        : Boolean(staticMatch?.featured),
+    impactMetrics:
+      dbProj.impact_metrics ?? staticMatch?.impactMetrics ?? undefined,
+    collaborators: Array.isArray(dbProj.collaborators)
+      ? dbProj.collaborators
+      : staticMatch?.collaborators ?? undefined,
     source: dbProj.source_platform
       ? {
           platform: dbProj.source_platform as any,
@@ -48,16 +53,26 @@ function mapDbProjectToPublicProject(dbProj: any): PublicProject {
 }
 
 export const ProjectsPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const catParam = searchParams.get("category");
+
   const [projectsList, setProjectsList] = useState<PublicProject[]>(() =>
     PROJECTS.map((p) => ({ ...p, image: getAssetUrl(p.image) }))
   );
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [selectedYear, setSelectedYear] = useState('ALL');
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(
+    catParam ? catParam.toUpperCase() : "ALL"
+  );
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (catParam) {
+      setSelectedCategory(catParam.toUpperCase());
+    } else {
+      setSelectedCategory("ALL");
+    }
+  }, [catParam]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     let isMounted = true;
     getPublishedProjects()
@@ -67,7 +82,7 @@ export const ProjectsPage: React.FC = () => {
         }
       })
       .catch((err) => {
-        console.warn('Could not load projects from database, using verified fallback:', err);
+        console.warn("Could not load projects from database, using fallback:", err);
       });
 
     return () => {
@@ -75,281 +90,198 @@ export const ProjectsPage: React.FC = () => {
     };
   }, []);
 
+  const categories = [
+    { label: "All Categories", value: "ALL" },
+    { label: "Community Service & Sports", value: "COMMUNITY" },
+    { label: "Health & Wellness", value: "HEALTH" },
+    { label: "Sports & Youth Development", value: "SPORTS" },
+  ];
+
+  const featuredProject = useMemo(
+    () => projectsList.find((p) => p.featured) || projectsList[0],
+    [projectsList]
+  );
+
+  const filteredProjects = useMemo(() => {
+    return projectsList.filter(
+      (proj) =>
+        selectedCategory === "ALL" ||
+        proj.category.toUpperCase().includes(selectedCategory)
+    );
+  }, [projectsList, selectedCategory]);
+
   const collectionJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Projects & Initiatives | Rotaract Club of Lead India Ahead',
-    description:
-      'Verified flagship community, sports, and health initiatives conducted by the Rotaract Club of Lead India Ahead across District 3206.',
-    url: getCanonicalUrl('/projects'),
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Projects & Initiatives | Rotaract Club of Lead India Ahead",
+    url: getCanonicalUrl("/projects"),
     isPartOf: {
-      '@type': 'WebSite',
+      "@type": "WebSite",
       name: SITE_CONFIG.name,
       url: SITE_CONFIG.siteUrl,
     },
   };
 
-  const filteredProjects = useMemo(() => {
-    return projectsList.filter((proj) => {
-      const matchesSearch =
-        !search.trim() ||
-        proj.title.toLowerCase().includes(search.toLowerCase()) ||
-        proj.description.toLowerCase().includes(search.toLowerCase()) ||
-        proj.category.toLowerCase().includes(search.toLowerCase()) ||
-        (proj.collaborators &&
-          proj.collaborators.some((c) => c.toLowerCase().includes(search.toLowerCase()))) ||
-        (proj.impactMetrics &&
-          proj.impactMetrics.some(
-            (m) =>
-              m.label.toLowerCase().includes(search.toLowerCase()) ||
-              m.value.toLowerCase().includes(search.toLowerCase())
-          ));
-
-      const matchesCategory =
-        selectedCategory === 'ALL' ||
-        proj.category.toUpperCase().includes(selectedCategory);
-
-      const matchesYear =
-        selectedYear === 'ALL' ||
-        String(proj.year) === selectedYear;
-
-      return matchesSearch && matchesCategory && matchesYear;
-    });
-  }, [projectsList, search, selectedCategory, selectedYear]);
-
-  const categories = [
-    { label: 'All Categories', value: 'ALL' },
-    { label: 'Community Service', value: 'COMMUNITY' },
-    { label: 'Health & Wellness', value: 'HEALTH' },
-    { label: 'Sports Development', value: 'SPORTS' },
-  ];
-
-  const years = [
-    { label: 'All Years', value: 'ALL' },
-    { label: '2026', value: '2026' },
-    { label: '2025', value: '2025' },
-  ];
-
   return (
-    <div className="min-h-screen bg-[var(--lia-bg)] text-slate-900 dark:text-slate-100 selection:bg-[#D7B65A]/30 selection:text-[#B89432] dark:selection:text-[#E8D89A] flex flex-col">
+    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
       <SEO
-        title="Signature Projects — Rotaract Club of Lead India Ahead"
-        description="Discover verified signature projects and sustained community initiatives of the Rotaract Club of Lead India Ahead, empowering youth and communities across Coimbatore."
+        title="Projects & Initiatives | Rotaract Club of Lead India Ahead"
+        description="Service projects with measurable outcomes led by the Rotaract Club of Lead India Ahead."
         canonicalPath="/projects"
         jsonLd={collectionJsonLd}
       />
 
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
-      <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Header Section */}
-          <div className="space-y-4">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-[#D7B65A] uppercase tracking-wider">
-              <span>Verified Impact Records</span>
-            </div>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
-              PROJECTS &amp; <span className="gold-gradient-text">INITIATIVES</span>
+      <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
+        {/* Header */}
+        <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+            <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+              Service Projects
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
+              Projects &amp; <em className="italic font-normal">impact</em>
             </h1>
-            <p className="max-w-2xl text-sm sm:text-base text-slate-400 font-normal leading-relaxed">
-              Explore authentic initiatives in youth sports, public health education, mental wellness advocacy, and grassroots development led by Rotaract LIA.
+            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+              Community service, public health education, mental wellness advocacy, and youth sports
+              initiatives with measurable outcomes.
             </p>
           </div>
+        </section>
 
-          {/* Search & Filters */}
-          <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-white/10 bg-[#0c192e]/40 space-y-4 shadow-lg">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  aria-label="Search projects"
-                  placeholder="Search projects by title, category, impact metrics..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-[#D7B65A]/50 transition-colors"
-                />
-              </div>
+        {/* Featured Project */}
+        {featuredProject && selectedCategory === "ALL" && (
+          <section className="py-12 border-b border-[rgba(245,241,232,0.12)]">
+            <div className="max-w-[1200px] mx-auto px-6">
+              <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961] mb-4">
+                Featured Project
+              </p>
+              <Link
+                to={`/projects/${featuredProject.slug}`}
+                className="group grid grid-cols-1 lg:grid-cols-12 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors"
+              >
+                <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto bg-[#040812] overflow-hidden">
+                  <img
+                    src={featuredProject.image}
+                    alt={featuredProject.title}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                        {featuredProject.date}
+                      </span>
+                      <span className="font-nav text-[11px] uppercase tracking-[0.12em] text-[#8E9DAE]">
+                        {featuredProject.category}
+                      </span>
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors">
+                      {featuredProject.title}
+                    </h2>
+                    <p className="text-sm text-[#8E9DAE] leading-relaxed">
+                      {featuredProject.description}
+                    </p>
+                  </div>
 
-              <div className="flex flex-wrap sm:flex-nowrap gap-3">
-                <select
-                  aria-label="Filter projects by category"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0c192e] border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#D7B65A]/50 cursor-pointer"
-                >
-                  {categories.map((c) => (
-                    <option key={c.value} value={c.value} className="bg-[#07111F] text-slate-200">
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  {featuredProject.impactMetrics && featuredProject.impactMetrics.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[rgba(245,241,232,0.12)]">
+                      {featuredProject.impactMetrics.map((m) => (
+                        <div key={m.label}>
+                          <div className="font-display text-lg font-semibold text-[#C9A961]">
+                            {m.value}
+                          </div>
+                          <div className="font-nav text-[10px] uppercase tracking-[0.08em] text-[#8E9DAE]">
+                            {m.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Link>
+            </div>
+          </section>
+        )}
 
-                <select
-                  aria-label="Filter projects by year"
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0c192e] border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#D7B65A]/50 cursor-pointer"
-                >
-                  {years.map((y) => (
-                    <option key={y.value} value={y.value} className="bg-[#07111F] text-slate-200">
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+        {/* Filter & Project Grid */}
+        <section className="py-12 md:py-16">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-8">
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((cat) => {
+                const active = selectedCategory === cat.value;
+                return (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.value)}
+                    className={`px-4 py-2 font-nav text-xs font-semibold uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                        : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
-              <span>
-                Showing {filteredProjects.length}{' '}
-                {filteredProjects.length === 1 ? 'project' : 'projects'}
-              </span>
-              {(search || selectedCategory !== 'ALL' || selectedYear !== 'ALL') && (
-                <button
-                  onClick={() => {
-                    setSearch('');
-                    setSelectedCategory('ALL');
-                    setSelectedYear('ALL');
-                  }}
-                  className="text-[#D7B65A] hover:underline cursor-pointer"
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {filteredProjects.map((proj) => (
+                <Link
+                  key={proj.id}
+                  to={`/projects/${proj.slug}`}
+                  className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col justify-between"
                 >
-                  Reset filters
-                </button>
-              )}
+                  <div>
+                    <div className="aspect-[16/9] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
+                      <img
+                        src={proj.image}
+                        alt={proj.title}
+                        loading="eager"
+                        decoding="async"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
+                    <div className="p-6 space-y-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                          {proj.date}
+                        </span>
+                        <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#8E9DAE]">
+                          {proj.category}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-2xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors">
+                        {proj.title}
+                      </h3>
+                      <p className="text-sm text-[#8E9DAE] leading-relaxed line-clamp-3">
+                        {proj.shortDescription || proj.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-4 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between text-xs">
+                    <span className="text-[#8E9DAE]">
+                      {proj.impactMetrics && proj.impactMetrics[0]
+                        ? `${proj.impactMetrics[0].value} ${proj.impactMetrics[0].label}`
+                        : "Verified Impact"}
+                    </span>
+                    <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
+                      Project Record →
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
-
-          {/* Projects Grid */}
-          {filteredProjects.length === 0 ? (
-            <div className="glass-panel rounded-3xl border border-white/10 bg-[#0c192e]/30 p-12 text-center max-w-xl mx-auto space-y-4 shadow-xl">
-              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 mx-auto flex items-center justify-center text-[#D7B65A]">
-                <FolderKanban className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-bold text-white">No projects match your criteria</h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Try adjusting your search terms or clearing selected category and year filters.
-              </p>
-              <button
-                onClick={() => {
-                  setSearch('');
-                  setSelectedCategory('ALL');
-                  setSelectedYear('ALL');
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#D7B65A] border border-[#D7B65A]/30 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-              <AnimatePresence>
-                {filteredProjects.map((proj) => (
-                  <motion.div
-                    layout
-                    key={proj.id}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25 }}
-                    className="glass-card glass-card-hover rounded-3xl overflow-hidden border border-white/10 group flex flex-col justify-between"
-                  >
-                    <div>
-                      {/* Image Banner */}
-                      <div className="relative h-56 sm:h-64 overflow-hidden">
-                        <img
-                          src={proj.image || '/assets/events/the-one.jpg?v=20261003'}
-                          alt={proj.title}
-                          loading="eager"
-                          decoding="async"
-                          onError={(e) => {
-                            const target = e.currentTarget;
-                            if (!target.src.includes('/assets/events/the-one.jpg')) {
-                              target.src = '/assets/events/the-one.jpg?v=20261003';
-                            }
-                          }}
-                          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1728] via-[#0B1728]/30 to-transparent" />
-
-                        <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                          <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#07111F]/80 text-[#D7B65A] border border-[#D7B65A]/40 backdrop-blur-md">
-                            {proj.category}
-                          </span>
-                          {proj.source?.verified && (
-                            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md flex items-center gap-1">
-                              <ShieldCheck className="w-3 h-3" />
-                              Verified
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="absolute bottom-4 left-4 right-4 text-xs text-slate-300 font-medium">
-                          <span>{proj.date}</span>
-                        </div>
-                      </div>
-
-                      {/* Content Body */}
-                      <div className="p-6 sm:p-8 space-y-4">
-                        <h3 className="font-heading font-bold text-xl sm:text-2xl text-white group-hover:text-[#E8D89A] transition-colors leading-snug">
-                          {proj.title}
-                        </h3>
-
-                        <p className="text-xs sm:text-sm text-slate-300 font-normal leading-relaxed line-clamp-3">
-                          {proj.shortDescription || proj.description}
-                        </p>
-
-                        {/* Impact Metric Pills */}
-                        {proj.impactMetrics && proj.impactMetrics.length > 0 && (
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                            {proj.impactMetrics.map((metric, idx) => (
-                              <div
-                                key={idx}
-                                className="p-2 rounded-xl bg-white/[0.03] border border-white/5 text-center"
-                              >
-                                <span className="block text-sm sm:text-base font-bold text-[#D7B65A]">
-                                  {metric.value}
-                                </span>
-                                <span className="block text-[10px] text-slate-400 truncate">
-                                  {metric.label}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Card Footer */}
-                    <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-white/5 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                        <TrendingUp className="w-3.5 h-3.5 text-[#10B981]" />
-                        <span>Sustained Community Impact</span>
-                      </div>
-
-                      <Link
-                        to={`/projects/${proj.slug}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs bg-gradient-to-r from-[#D7B65A] to-[#B3933B] text-[#07111F] hover:brightness-110 shadow-md shadow-[#D7B65A]/20 transition-all cursor-pointer"
-                      >
-                        <span>Project Record</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
-        </div>
+        </section>
       </main>
 
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

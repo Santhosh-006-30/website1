@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Calendar, FileText, FolderKanban, Image, Users, Plus,
+  Calendar, CalendarClock, FileText, FolderKanban, Image, Users, Plus,
   TrendingUp, ArrowRight, Activity, ShieldCheck,
   Sparkles, Briefcase
 } from 'lucide-react';
 import { adminGetEventStats } from '../services/events';
+import { adminGetMeetingStats } from '../services/meetings';
 import { adminGetPostStats } from '../services/posts';
 import { adminGetGalleryStats } from '../services/gallery';
 import { adminGetProjectStats } from '../services/projects';
@@ -18,7 +19,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { LoadingSpinner } from './shared/LoadingSpinner';
 
 interface DashboardStats {
-  events: { total: number; published: number; draft: number; archived: number } | null;
+  events: { total: number; published: number; draft: number; archived: number; upcoming: number } | null;
+  meetings: {
+    total: number;
+    upcoming: number;
+    held: number;
+    nextMeeting: { title: string; meeting_date: string; start_time: string | null } | null;
+  } | null;
   posts: { total: number; published: number; draft: number } | null;
   gallery: { total: number; albums: number } | null;
   projects: { total: number; published: number; featured: number } | null;
@@ -100,8 +107,9 @@ export function AdminDashboard() {
   useEffect(() => {
     async function loadStats() {
       try {
-        const [events, posts, gallery, projects, team, careers, users, logs] = await Promise.all([
+        const [events, meetings, posts, gallery, projects, team, careers, users, logs] = await Promise.all([
           adminGetEventStats().catch(() => null),
+          adminGetMeetingStats().catch(() => null),
           adminGetPostStats().catch(() => null),
           adminGetGalleryStats().catch(() => null),
           adminGetProjectStats().catch(() => null),
@@ -110,7 +118,7 @@ export function AdminDashboard() {
           adminGetUserStats().catch(() => null),
           getRecentActivity(6).catch(() => []),
         ]);
-        setStats({ events, posts, gallery, projects, team, careers, users });
+        setStats({ events, meetings, posts, gallery, projects, team, careers, users });
         setRecentLogs(logs);
       } catch (err) {
         console.error('Dashboard stats error:', err);
@@ -164,16 +172,28 @@ export function AdminDashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         <StatCard
-          label="Total Events"
-          value={stats?.events ? stats.events.total : 'Unavailable'}
-          sub={stats?.events ? `${stats.events.published} live • ${stats.events.archived} archived` : 'Database unavailable'}
+          label="Upcoming Events"
+          value={stats?.events ? stats.events.upcoming : 'Unavailable'}
+          sub={stats?.events ? `${stats.events.published} live • ${stats.events.total} total` : 'Database unavailable'}
           icon={<Calendar className="w-5 h-5" />}
           to="/admin/events"
         />
         <StatCard
-          label="Published Events"
-          value={stats?.events ? stats.events.published : 'Unavailable'}
-          sub={stats?.events ? 'Live on public website' : 'Database unavailable'}
+          label="Next Meeting"
+          value={stats?.meetings?.nextMeeting ? stats.meetings.nextMeeting.meeting_date : (stats?.meetings ? 'None' : 'Unavailable')}
+          sub={stats?.meetings?.nextMeeting ? stats.meetings.nextMeeting.title : `${stats?.meetings?.total ?? 0} total meetings`}
+          icon={<CalendarClock className="w-5 h-5" />}
+          to="/admin/meetings"
+          accentColor="#C9A961"
+        />
+        <StatCard
+          label="Drafts Pending"
+          value={
+            stats?.events || stats?.posts || stats?.careers
+              ? (stats?.events?.draft ?? 0) + (stats?.posts?.draft ?? 0) + (stats?.careers?.draft ?? 0)
+              : 'Unavailable'
+          }
+          sub={`${stats?.events?.draft ?? 0} events • ${stats?.posts?.draft ?? 0} posts • ${stats?.careers?.draft ?? 0} careers`}
           icon={<TrendingUp className="w-5 h-5" />}
           to="/admin/events"
           accentColor="#34d399"
@@ -244,7 +264,8 @@ export function AdminDashboard() {
               Quick Actions
             </h2>
             <div className="space-y-2.5">
-              <QuickAction to="/admin/events/new" icon={<Plus className="w-4 h-4" />} label="Create Event" />
+              <QuickAction to="/admin/events/new" icon={<Plus className="w-4 h-4" />} label="Add Event" />
+              <QuickAction to="/admin/meetings/new" icon={<Plus className="w-4 h-4" />} label="Add Meeting" />
               <QuickAction to="/admin/careers/new" icon={<Plus className="w-4 h-4" />} label="Post Opportunity" />
               <QuickAction to="/admin/posts/new" icon={<Plus className="w-4 h-4" />} label="Write New Post" />
               <QuickAction to="/admin/gallery" icon={<Image className="w-4 h-4" />} label="Upload Gallery Photos" />

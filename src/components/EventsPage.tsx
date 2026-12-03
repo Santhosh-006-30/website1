@@ -1,228 +1,53 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Calendar, MapPin, Clock, FileText, ExternalLink } from "lucide-react";
+import type { Event as PublicEvent, MeetingPublic } from "../types";
+import { getPublishedEvents } from "../services/events";
+import { getPublishedMeetings } from "../services/meetings";
 import {
-  Calendar,
-  MapPin,
-  Search,
-  ArrowRight,
-  ShieldCheck,
-  Tag,
-  LayoutGrid,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
-import { EVENTS } from '../data/events';
-import type { Event as PublicEvent } from '../types';
-import { getPublishedEvents } from '../services/events';
-import { Navbar } from './Navbar';
-import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
-import { SEO } from './SEO';
-import { SITE_CONFIG, getCanonicalUrl, getAssetUrl } from '../config/site';
+  getNormalizedStaticEvents,
+  mapDbEventToPublicEvent,
+} from "../lib/publicQueries";
+import { Navbar } from "./Navbar";
+import { Footer } from "./Footer";
+import { SEO } from "./SEO";
+import { SITE_CONFIG, getCanonicalUrl } from "../config/site";
 
-// ─── Lightweight Calendar Component ─────────────────────────────────────────
-const MONTH_NAMES = [
-  'January','February','March','April','May','June',
-  'July','August','September','October','November','December',
-];
-const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+type EventsTab = "upcoming" | "past" | "meetings";
 
-interface CalendarViewProps {
-  events: PublicEvent[];
-  onSelectDate: (dateStr: string | null) => void;
-  selectedDate: string | null;
-}
-
-const EventCalendarView: React.FC<CalendarViewProps> = ({ events, onSelectDate, selectedDate }) => {
-  const today = new Date();
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth()); // 0-indexed
-
-  // Build a map of date -> events for quick lookup
-  const eventsByDate = useMemo(() => {
-    const map = new Map<string, PublicEvent[]>();
-    for (const ev of events) {
-      if (!ev.date) continue;
-      const key = ev.date.slice(0, 10); // YYYY-MM-DD
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(ev);
-    }
-    return map;
-  }, [events]);
-
-  const prevMonth = useCallback(() => {
-    if (viewMonth === 0) { setViewMonth(11); setViewYear(y => y - 1); }
-    else setViewMonth(m => m - 1);
-  }, [viewMonth]);
-
-  const nextMonth = useCallback(() => {
-    if (viewMonth === 11) { setViewMonth(0); setViewYear(y => y + 1); }
-    else setViewMonth(m => m + 1);
-  }, [viewMonth]);
-
-  // Grid cells: blank cells for leading days + days of month
-  const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const cells: (number | null)[] = [
-    ...Array(firstDayOfMonth).fill(null),
-    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
-  ];
-
-  const handleDayClick = (day: number) => {
-    const mm = String(viewMonth + 1).padStart(2, '0');
-    const dd = String(day).padStart(2, '0');
-    const dateStr = `${viewYear}-${mm}-${dd}`;
-    onSelectDate(selectedDate === dateStr ? null : dateStr);
-  };
-
-  return (
-    <div className="glass-panel rounded-2xl border border-white/10 bg-[#0c192e]/60 overflow-hidden shadow-xl">
-      {/* Month Navigation */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-        <button
-          onClick={prevMonth}
-          aria-label="Previous month"
-          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-        <h2 className="font-heading font-bold text-sm sm:text-base text-white tracking-wide">
-          {MONTH_NAMES[viewMonth]} {viewYear}
-        </h2>
-        <button
-          onClick={nextMonth}
-          aria-label="Next month"
-          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Day-of-week headers */}
-      <div className="grid grid-cols-7 border-b border-white/5">
-        {DAY_NAMES.map(d => (
-          <div key={d} className="py-2 text-center text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            {d}
-          </div>
-        ))}
-      </div>
-
-      {/* Calendar Grid */}
-      <div className="grid grid-cols-7 gap-px bg-white/5 p-1">
-        {cells.map((day, idx) => {
-          if (day === null) {
-            return <div key={`blank-${idx}`} className="bg-[#07111F]/60 rounded-lg h-12 sm:h-14" />;
-          }
-          const mm = String(viewMonth + 1).padStart(2, '0');
-          const dd = String(day).padStart(2, '0');
-          const dateStr = `${viewYear}-${mm}-${dd}`;
-          const dayEvents = eventsByDate.get(dateStr) || [];
-          const hasEvents = dayEvents.length > 0;
-          const isSelected = selectedDate === dateStr;
-          const isToday =
-            day === today.getDate() &&
-            viewMonth === today.getMonth() &&
-            viewYear === today.getFullYear();
-
-          return (
-            <button
-              key={dateStr}
-              onClick={() => hasEvents && handleDayClick(day)}
-              disabled={!hasEvents}
-              aria-label={`${day} ${MONTH_NAMES[viewMonth]}${hasEvents ? `, ${dayEvents.length} event(s)` : ''}`}
-              className={`relative flex flex-col items-center justify-start pt-1.5 h-12 sm:h-14 rounded-lg transition-all text-xs font-medium
-                ${isSelected ? 'bg-[#D7B65A]/20 border border-[#D7B65A]/50 text-[#E8D89A]' : ''}
-                ${!isSelected && hasEvents ? 'bg-white/[0.03] hover:bg-white/10 text-white cursor-pointer' : ''}
-                ${!hasEvents ? 'bg-transparent text-slate-600 cursor-default' : ''}
-                ${isToday && !isSelected ? 'ring-1 ring-[#06B6D4]/60' : ''}
-              `}
-            >
-              <span className={`text-[11px] font-semibold ${isToday ? 'text-[#06B6D4]' : ''}`}>{day}</span>
-              {hasEvents && (
-                <div className="flex gap-0.5 mt-0.5 flex-wrap justify-center px-1">
-                  {dayEvents.slice(0, 3).map((_, i) => (
-                    <span key={i} className={`w-1 h-1 rounded-full ${isSelected ? 'bg-[#D7B65A]' : 'bg-[#D7B65A]/70'}`} />
-                  ))}
-                </div>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Legend */}
-      <div className="px-6 py-3 flex items-center gap-4 text-[10px] text-slate-500 border-t border-white/5">
-        <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#D7B65A]/70" />
-          Has event(s)
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full border border-[#06B6D4]/60 bg-transparent" />
-          Today
-        </span>
-      </div>
-    </div>
-  );
+const ROLE_LABELS: Record<string, string> = {
+  ORGANIZER: "Organizer",
+  CO_ORGANIZER: "Joint",
+  PARTICIPANT: "Participant",
+  REPRESENTATIVE: "District",
 };
 
-function mapDbEventToPublicEvent(dbEvent: any): PublicEvent {
-  // DB is the source of truth. Static data is ONLY used for fields
-  // that the DB record genuinely does not have (null/undefined).
-  // Use ?? (nullish coalescing) so empty strings from DB don't fall through to statics.
-  const staticMatch = EVENTS.find(
-    (e) => e.id === dbEvent.id || e.slug === dbEvent.slug
-  );
-
-  // Image: DB cover_image_url wins if non-empty, else use static fallback
-  const dbImage = dbEvent.cover_image_url && dbEvent.cover_image_url.trim() !== '' ? dbEvent.cover_image_url : null;
-  const staticImage = staticMatch?.image ?? '/assets/events/the-one.jpg';
-
-  return {
-    id: dbEvent.id,
-    title: dbEvent.title,
-    subtitle: dbEvent.subtitle ?? staticMatch?.subtitle ?? undefined,
-    slug: dbEvent.slug,
-    date: dbEvent.event_date ?? staticMatch?.date ?? undefined,
-    displayDate: dbEvent.display_date ?? dbEvent.event_date ?? staticMatch?.displayDate ?? undefined,
-    year: dbEvent.year ?? (dbEvent.event_date ? new Date(dbEvent.event_date).getFullYear() : (staticMatch?.year ?? new Date().getFullYear())),
-    category: dbEvent.category ?? staticMatch?.category ?? 'General',
-    status: (dbEvent.status === 'published' ? 'completed' : (dbEvent.status ?? staticMatch?.status ?? 'upcoming')) as any,
-    location: dbEvent.venue ?? dbEvent.city ?? staticMatch?.location ?? undefined,
-    description: dbEvent.description ?? staticMatch?.description ?? '',
-    shortDescription: dbEvent.short_description ?? dbEvent.description ?? staticMatch?.shortDescription ?? '',
-    image: getAssetUrl(dbImage ?? staticImage),
-    featured: dbEvent.featured !== null && dbEvent.featured !== undefined ? Boolean(dbEvent.featured) : Boolean(staticMatch?.featured),
-    organizerType: dbEvent.organizer_type ?? staticMatch?.organizerType ?? 'LIA',
-    liaRole: dbEvent.lia_role ?? staticMatch?.liaRole ?? 'ORGANIZER',
-    organizer: dbEvent.organizer ?? staticMatch?.organizer ?? undefined,
-    collaborators: Array.isArray(dbEvent.collaborators) ? dbEvent.collaborators : (staticMatch?.collaborators ?? []),
-    tags: Array.isArray(dbEvent.tags) ? dbEvent.tags : (staticMatch?.tags ?? []),
-    source: dbEvent.source_platform
-      ? {
-          platform: dbEvent.source_platform as any,
-          url: dbEvent.source_url ?? undefined,
-          verified: Boolean(dbEvent.source_verified),
-        }
-      : staticMatch?.source,
-  };
-}
-
 export const EventsPage: React.FC = () => {
-  const [eventsList, setEventsList] = useState<PublicEvent[]>(EVENTS);
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [selectedYear, setSelectedYear] = useState('ALL');
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'calendar'>('grid');
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab") as EventsTab | null;
+
+  const [eventsList, setEventsList] = useState<PublicEvent[]>(() =>
+    getNormalizedStaticEvents()
+  );
+  const [meetingsList, setMeetingsList] = useState<MeetingPublic[]>([]);
+  const [activeTab, setActiveTab] = useState<EventsTab>(
+    tabParam === "upcoming" || tabParam === "past" || tabParam === "meetings"
+      ? tabParam
+      : "upcoming"
+  );
+  const [selectedCategory, setSelectedCategory] = useState("ALL");
+  const [selectedYear, setSelectedYear] = useState("ALL");
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (tabParam === "upcoming" || tabParam === "past" || tabParam === "meetings") {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     let isMounted = true;
-    // Always re-fetch from DB on mount — no caching so admin changes are visible immediately
     getPublishedEvents()
       .then((data) => {
         if (isMounted && data && data.length > 0) {
@@ -230,418 +55,370 @@ export const EventsPage: React.FC = () => {
         }
       })
       .catch((err) => {
-        console.warn('Could not load events from database, using verified fallback:', err);
+        console.warn("Could not load events from database, using fallback:", err);
       });
+
+    getPublishedMeetings()
+      .then((data) => {
+        if (isMounted) setMeetingsList(data);
+      })
+      .catch(() => {});
 
     return () => {
       isMounted = false;
     };
   }, []);
 
+  const handleTabChange = (tab: EventsTab) => {
+    setActiveTab(tab);
+    setSearchParams({ tab });
+  };
+
+  const upcomingEvents = useMemo(
+    () =>
+      eventsList
+        .filter((e) => e.eventStatus === "upcoming")
+        .sort((a, b) => (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31")),
+    [eventsList]
+  );
+
+  const pastEvents = useMemo(
+    () =>
+      eventsList
+        .filter((e) => e.eventStatus !== "upcoming")
+        .sort((a, b) => (b.date || "0000-01-01").localeCompare(a.date || "0000-01-01")),
+    [eventsList]
+  );
+
+  const visibleEvents = useMemo(() => {
+    const base = activeTab === "upcoming" ? upcomingEvents : pastEvents;
+    return base.filter((ev) => {
+      const matchesCategory =
+        selectedCategory === "ALL" ||
+        ev.category.toUpperCase().includes(selectedCategory);
+      const matchesYear =
+        selectedYear === "ALL" || String(ev.year) === selectedYear;
+      return matchesCategory && matchesYear;
+    });
+  }, [activeTab, upcomingEvents, pastEvents, selectedCategory, selectedYear]);
+
+  const categories = [
+    { label: "All Categories", value: "ALL" },
+    { label: "Leadership", value: "LEADERSHIP" },
+    { label: "District Events", value: "DISTRICT" },
+    { label: "Sports", value: "SPORTS" },
+    { label: "Health", value: "HEALTH" },
+    { label: "Professional Development", value: "PROFESSIONAL" },
+    { label: "Community Service", value: "COMMUNITY" },
+  ];
+
+  const years = useMemo(() => {
+    const uniqueYears = Array.from(new Set(eventsList.map((e) => e.year))).sort(
+      (a, b) => b - a
+    );
+    return ["ALL", ...uniqueYears.map(String)];
+  }, [eventsList]);
+
   const collectionJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Events & Initiatives | Rotaract Club of Lead India Ahead',
-    description:
-      'Chronological records of verified club installations, district seminars, youth sports tournaments, and public health initiatives under MAAYON 2026–27.',
-    url: getCanonicalUrl('/events'),
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Events & Meetings | Rotaract Club of Lead India Ahead",
+    url: getCanonicalUrl("/events"),
     isPartOf: {
-      '@type': 'WebSite',
+      "@type": "WebSite",
       name: SITE_CONFIG.name,
       url: SITE_CONFIG.siteUrl,
     },
   };
 
-  const filteredEvents = useMemo(() => {
-    return eventsList.filter((ev) => {
-      const matchesSearch =
-        !search.trim() ||
-        ev.title.toLowerCase().includes(search.toLowerCase()) ||
-        (ev.subtitle && ev.subtitle.toLowerCase().includes(search.toLowerCase())) ||
-        (ev.description && ev.description.toLowerCase().includes(search.toLowerCase())) ||
-        (ev.location && ev.location.toLowerCase().includes(search.toLowerCase())) ||
-        (ev.tags && ev.tags.some((t) => t.toLowerCase().includes(search.toLowerCase())));
-
-      const matchesCategory =
-        selectedCategory === 'ALL' ||
-        ev.category.toUpperCase().includes(selectedCategory);
-
-      const matchesYear =
-        selectedYear === 'ALL' ||
-        String(ev.year) === selectedYear;
-
-      const matchesDate =
-        !selectedDate ||
-        (ev.date && ev.date.slice(0, 10) === selectedDate);
-
-      return matchesSearch && matchesCategory && matchesYear && matchesDate;
-    });
-  }, [eventsList, search, selectedCategory, selectedYear, selectedDate]);
-
-  const categories = [
-    { label: 'All Categories', value: 'ALL' },
-    { label: 'Leadership', value: 'LEADERSHIP' },
-    { label: 'Sports', value: 'SPORTS' },
-    { label: 'Health', value: 'HEALTH' },
-    { label: 'Professional Dev', value: 'PROFESSIONAL DEVELOPMENT' },
-    { label: 'District Events', value: 'DISTRICT EVENTS' },
-  ];
-
-  const years = [
-    { label: 'All Years', value: 'ALL' },
-    { label: '2026–27', value: '2026' },
-    { label: '2025–26', value: '2025' },
-  ];
-
-  const roleStyles: Record<string, string> = {
-    ORGANIZER: 'text-[#10B981] bg-[#10B981]/15 border-[#10B981]/40',
-    CO_ORGANIZER: 'text-[#06B6D4] bg-[#06B6D4]/15 border-[#06B6D4]/40',
-    PARTICIPANT: 'text-[#F59E0B] bg-[#F59E0B]/15 border-[#F59E0B]/40',
-    REPRESENTATIVE: 'text-[#8B5CF6] bg-[#8B5CF6]/15 border-[#8B5CF6]/40',
-  };
-
-  const roleLabel: Record<string, string> = {
-    ORGANIZER: 'LIA Organized',
-    CO_ORGANIZER: 'Joint Collaboration',
-    PARTICIPANT: 'Club Participation',
-    REPRESENTATIVE: 'District Representation',
-  };
-
-  const featuredEvent = eventsList.find((e) => e.featured) || eventsList[0];
-
   return (
-    <div className="min-h-screen bg-[var(--lia-bg)] text-slate-900 dark:text-slate-100 selection:bg-[#D7B65A]/30 selection:text-[#B89432] dark:selection:text-[#E8D89A] flex flex-col">
+    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
       <SEO
-        title="Events & Initiatives — Rotaract Club of Lead India Ahead"
-        description="Explore verified installations, district youth leadership seminars, youth sports cups, and public health initiatives organized and supported by Rotaract LIA."
+        title="Events & Meetings | Rotaract Club of Lead India Ahead"
+        description="Upcoming events, past club activities, and meeting schedules for the Rotaract Club of Lead India Ahead."
         canonicalPath="/events"
         jsonLd={collectionJsonLd}
       />
 
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
-      <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Header Section */}
-          <div className="space-y-4">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-[#D7B65A] uppercase tracking-wider">
-              <span>Official Event Archive</span>
-            </div>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
-              EVENTS &amp; <span className="gold-gradient-text">INITIATIVES</span>
-            </h1>
-            <p className="max-w-2xl text-sm sm:text-base text-slate-400 font-normal leading-relaxed">
-              Explore authentic documentation, media coverage, and verified records of all Rotary Year installations, community initiatives, and district representations.
+      <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
+        {/* Header */}
+        <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+            <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+              Club Activity
             </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
+              Events &amp; <em className="italic font-normal">meetings</em>
+            </h1>
+            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+              Verified club installations, district assemblies, grassroots service drives, and
+              official club meeting schedules.
+            </p>
+
+            {/* Tabs: Upcoming · Past · Meetings */}
+            <div className="pt-4 flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "upcoming", label: `Upcoming (${upcomingEvents.length})` },
+                  { id: "past", label: `Past (${pastEvents.length})` },
+                  { id: "meetings", label: `Meetings (${meetingsList.length})` },
+                ] as { id: EventsTab; label: string }[]
+              ).map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => handleTabChange(tab.id)}
+                    className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                        : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+        </section>
 
-          {/* Featured Spotlight: THE ONE */}
-          {featuredEvent && !search && selectedCategory === 'ALL' && selectedYear === 'ALL' && (
-            <div className="glass-panel rounded-3xl border border-[#D7B65A]/30 bg-gradient-to-br from-[#10233D]/95 via-[#0c192e]/90 to-[#07111F] overflow-hidden shadow-2xl relative group">
-              <div className="grid grid-cols-1 lg:grid-cols-12">
-                <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden">
-                  <img
-                    src={featuredEvent.image || '/assets/events/the-one.jpg?v=20261003'}
-                    alt={featuredEvent.title}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      if (!target.src.includes('/assets/events/the-one.jpg')) {
-                        target.src = '/assets/events/the-one.jpg?v=20261003';
-                      }
-                    }}
-                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-transparent via-[#07111F]/30 to-[#07111F]" />
-                  <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                    <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#07111F]/80 text-[#D7B65A] border border-[#D7B65A]/40 backdrop-blur-md">
-                      Featured Milestone
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md flex items-center gap-1">
-                      <ShieldCheck className="w-3 h-3" />
-                      Verified Record
-                    </span>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-between space-y-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-xs text-[#D7B65A] font-semibold uppercase tracking-wider">
-                      <span>{featuredEvent.category}</span>
-                      <span>•</span>
-                      <span>{featuredEvent.displayDate}</span>
-                    </div>
-
-                    <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-white group-hover:text-[#E8D89A] transition-colors">
-                      {featuredEvent.title}
-                    </h2>
-
-                    {featuredEvent.subtitle && (
-                      <p className="text-xs sm:text-sm text-slate-300 font-medium">
-                        {featuredEvent.subtitle}
-                      </p>
-                    )}
-
-                    <p className="text-xs sm:text-sm text-slate-400 line-clamp-3 leading-relaxed">
-                      {featuredEvent.shortDescription || featuredEvent.description}
-                    </p>
-
-                    {featuredEvent.location && (
-                      <div className="flex items-center gap-1.5 text-xs text-slate-300 pt-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#06B6D4]" />
-                        <span>{featuredEvent.location}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <Link
-                      to={`/events/${featuredEvent.slug}`}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs bg-gradient-to-r from-[#D7B65A] to-[#B3933B] text-[#07111F] hover:brightness-110 shadow-lg shadow-[#D7B65A]/20 transition-all cursor-pointer"
+        {/* Content */}
+        <section className="py-12 md:py-16">
+          <div className="max-w-[1200px] mx-auto px-6 space-y-8">
+            {activeTab !== "meetings" ? (
+              <>
+                {/* Filters: Year & Category */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[rgba(245,241,232,0.12)]">
+                  <div className="flex flex-wrap gap-3">
+                    <select
+                      aria-label="Filter by year"
+                      value={selectedYear}
+                      onChange={(e) => setSelectedYear(e.target.value)}
+                      className="px-4 py-2.5 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] text-xs font-nav uppercase tracking-wider text-[#F5F1E8] focus:outline-none focus:border-[#C9A961]"
                     >
-                      <span>Explore Event Record</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                      {years.map((y) => (
+                        <option key={y} value={y}>
+                          {y === "ALL" ? "All Years" : y}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Filter by category"
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      className="px-4 py-2.5 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] text-xs font-nav uppercase tracking-wider text-[#F5F1E8] focus:outline-none focus:border-[#C9A961]"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+
+                  <span className="font-nav text-xs text-[#8E9DAE]">
+                    Showing {visibleEvents.length} {visibleEvents.length === 1 ? "event" : "events"}
+                  </span>
                 </div>
-              </div>
-            </div>
-          )}
 
-          {/* Search & Filters */}
-          <div className="glass-panel rounded-2xl p-4 sm:p-6 border border-white/10 bg-[#0c192e]/40 space-y-4 shadow-lg">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  aria-label="Search events"
-                  placeholder="Search events by title, keyword, location, tags..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-[#D7B65A]/50 transition-colors"
-                />
-              </div>
-
-              <div className="flex flex-wrap sm:flex-nowrap gap-3">
-                <select
-                  aria-label="Filter events by category"
-                  value={selectedCategory}
-                  onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0c192e] border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#D7B65A]/50 cursor-pointer"
-                >
-                  {categories.map((c) => (
-                    <option key={c.value} value={c.value} className="bg-[#07111F] text-slate-200">
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="Filter events by year"
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(e.target.value)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0c192e] border border-white/10 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-[#D7B65A]/50 cursor-pointer"
-                >
-                  {years.map((y) => (
-                    <option key={y.value} value={y.value} className="bg-[#07111F] text-slate-200">
-                      {y.label}
-                    </option>
-                  ))}
-                </select>
-
-                {/* View Mode Toggle */}
-                <div className="flex rounded-xl border border-white/10 overflow-hidden shrink-0" role="group" aria-label="Event view mode">
-                  <button
-                    id="view-grid-btn"
-                    onClick={() => { setViewMode('grid'); setSelectedDate(null); }}
-                    aria-pressed={viewMode === 'grid'}
-                    className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                      viewMode === 'grid'
-                        ? 'bg-[#D7B65A]/20 text-[#E8D89A] border-r border-[#D7B65A]/30'
-                        : 'bg-transparent text-slate-400 hover:text-white border-r border-white/10'
-                    }`}
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Grid</span>
-                  </button>
-                  <button
-                    id="view-calendar-btn"
-                    onClick={() => setViewMode('calendar')}
-                    aria-pressed={viewMode === 'calendar'}
-                    className={`flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                      viewMode === 'calendar'
-                        ? 'bg-[#D7B65A]/20 text-[#E8D89A]'
-                        : 'bg-transparent text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <CalendarDays className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Calendar</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
-              <span>
-                Showing {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
-                {selectedDate && <span className="ml-1.5 text-[#D7B65A]">for {selectedDate}</span>}
-              </span>
-              {(search || selectedCategory !== 'ALL' || selectedYear !== 'ALL' || selectedDate) && (
-                <button
-                  onClick={() => {
-                    setSearch('');
-                    setSelectedCategory('ALL');
-                    setSelectedYear('ALL');
-                    setSelectedDate(null);
-                  }}
-                  className="text-[#D7B65A] hover:underline cursor-pointer"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Calendar View */}
-          {viewMode === 'calendar' && (
-            <EventCalendarView
-              events={eventsList}
-              onSelectDate={setSelectedDate}
-              selectedDate={selectedDate}
-            />
-          )}
-
-          {/* Events Grid */}
-          {filteredEvents.length === 0 ? (
-            <div className="glass-panel rounded-3xl border border-white/10 bg-[#0c192e]/30 p-12 text-center max-w-xl mx-auto space-y-4 shadow-xl">
-              <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 mx-auto flex items-center justify-center text-[#D7B65A]">
-                <Calendar className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-bold text-white">
-                {selectedDate ? `No events on ${selectedDate}` : 'No events match your criteria'}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                {selectedDate
-                  ? 'Select another date on the calendar or clear filters to see all events.'
-                  : 'Try adjusting your search terms or clearing selected category and year filters.'}
-              </p>
-              <button
-                onClick={() => {
-                  setSearch('');
-                  setSelectedCategory('ALL');
-                  setSelectedYear('ALL');
-                  setSelectedDate(null);
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[#D7B65A] border border-[#D7B65A]/30 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence>
-                {filteredEvents.map((ev) => (
-                  <motion.div
-                    layout
-                    key={ev.id}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25 }}
-                    className="glass-card glass-card-hover rounded-2xl overflow-hidden border border-white/10 group flex flex-col justify-between"
-                  >
-                    <div className="relative h-48 overflow-hidden">
-                      <img
-                        src={ev.image || '/assets/events/the-one.jpg?v=20261003'}
-                        alt={ev.title}
-                        loading="eager"
-                        decoding="async"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (!target.src.includes('/assets/events/the-one.jpg')) {
-                            target.src = '/assets/events/the-one.jpg?v=20261003';
-                          }
+                {visibleEvents.length === 0 ? (
+                  <div className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] p-10 space-y-4">
+                    <h2 className="font-display text-2xl font-semibold text-[#F5F1E8]">
+                      {activeTab === "upcoming"
+                        ? "No upcoming events scheduled yet"
+                        : "No past events match your filters"}
+                    </h2>
+                    <p className="text-sm text-[#8E9DAE] max-w-xl">
+                      {activeTab === "upcoming"
+                        ? "Upcoming programmes for Rotary Year 2026–27 will appear here once published. Browse our past records in the meantime."
+                        : "Adjust the year or category filter to view documented club events."}
+                    </p>
+                    {activeTab === "upcoming" ? (
+                      <button
+                        type="button"
+                        onClick={() => handleTabChange("past")}
+                        className="lia-btn-outline px-5 py-2.5 text-xs cursor-pointer"
+                      >
+                        View Past Events →
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory("ALL");
+                          setSelectedYear("ALL");
                         }}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0B1728] via-transparent to-transparent" />
+                        className="lia-btn-outline px-5 py-2.5 text-xs cursor-pointer"
+                      >
+                        Reset Filters
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {visibleEvents.map((ev) => (
+                      <Link
+                        key={ev.id}
+                        to={`/events/${ev.slug}`}
+                        className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col justify-between"
+                      >
+                        <div>
+                          <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
+                            <img
+                              src={ev.image || "/assets/events/the-one.jpg"}
+                              alt={ev.title}
+                              loading="eager"
+                              decoding="async"
+                              onError={(e) => {
+                                const target = e.currentTarget;
+                                if (!target.src.includes("/assets/events/the-one.jpg")) {
+                                  target.src = "/assets/events/the-one.jpg";
+                                }
+                              }}
+                              className="w-full h-full object-cover object-center"
+                            />
+                          </div>
 
-                      <div className="absolute top-3 left-3 flex gap-1.5">
-                        <span
-                          className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border backdrop-blur-md ${
-                            roleStyles[ev.liaRole] || 'text-white bg-white/10'
-                          }`}
-                        >
-                          {roleLabel[ev.liaRole] || ev.liaRole}
-                        </span>
-                      </div>
+                          <div className="p-6 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                                {ev.displayDate || ev.date}
+                              </span>
+                              <span className="px-2 py-0.5 border border-[rgba(245,241,232,0.12)] font-nav text-[10px] font-semibold uppercase tracking-[0.1em] text-[#C9A961]">
+                                {ROLE_LABELS[ev.liaRole] || ev.liaRole}
+                              </span>
+                            </div>
 
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[11px] text-slate-300 font-medium">
-                        <span className="flex items-center space-x-1">
-                          <Calendar className="w-3.5 h-3.5 text-[#D7B65A]" />
-                          <span>{ev.displayDate}</span>
-                        </span>
-                        {ev.location && (
-                          <span className="flex items-center space-x-1 truncate max-w-[150px]">
-                            <MapPin className="w-3 h-3 text-[#06B6D4]" />
-                            <span>{ev.location.split(',')[0]}</span>
+                            <h2 className="font-display text-xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
+                              {ev.title}
+                            </h2>
+
+                            <p className="text-sm text-[#8E9DAE] leading-relaxed line-clamp-3">
+                              {ev.shortDescription || ev.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-6 py-4 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between text-xs text-[#8E9DAE]">
+                          <span className="flex items-center gap-1.5 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                            <span className="truncate">{ev.location || "Coimbatore"}</span>
                           </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-6 flex flex-col justify-between flex-1 space-y-4">
-                      <div>
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#D7B65A] mb-1">
-                          {ev.category}
+                          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] shrink-0">
+                            Details →
+                          </span>
                         </div>
-
-                        <h3 className="font-heading font-bold text-lg sm:text-xl text-white mb-2 group-hover:text-[#E8D89A] transition-colors leading-snug">
-                          {ev.title}
-                        </h3>
-
-                        <p className="text-xs text-slate-300 font-normal leading-relaxed line-clamp-3">
-                          {ev.shortDescription || ev.description}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-white/5 flex items-center justify-between">
-                        <div className="flex flex-wrap gap-1">
-                          {ev.tags?.slice(0, 2).map((t) => (
-                            <span
-                              key={t}
-                              className="px-2 py-0.5 text-[9px] rounded bg-white/5 text-slate-400 border border-white/5 flex items-center gap-1"
-                            >
-                              <Tag className="w-2.5 h-2.5 text-[#D7B65A]" />
-                              <span>{t}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              /* Meetings Tab */
+              <div className="space-y-6">
+                {meetingsList.length === 0 ? (
+                  <div className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] p-10 space-y-3">
+                    <h2 className="font-display text-2xl font-semibold text-[#F5F1E8]">
+                      No meetings scheduled yet
+                    </h2>
+                    <p className="text-sm text-[#8E9DAE] max-w-xl">
+                      Board of Directors, General Body, and District meeting notices and public
+                      minutes will appear here when posted by the club secretariat.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {meetingsList.map((m) => (
+                      <article
+                        key={m.id}
+                        className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] p-6 sm:p-8 space-y-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                              {m.date}
                             </span>
-                          ))}
+                            <span className="px-2.5 py-0.5 border border-[rgba(245,241,232,0.12)] font-nav text-[11px] uppercase tracking-[0.1em] text-[#C9A961]">
+                              {m.type}
+                            </span>
+                            <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#8E9DAE]">
+                              {m.mode} · {m.status}
+                            </span>
+                          </div>
+
+                          {m.minutesPublic && m.minutesFileUrl && (
+                            <a
+                              href={m.minutesFileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 font-nav text-xs font-semibold uppercase tracking-[0.1em] text-[#C9A961] hover:text-[#A88842]"
+                            >
+                              <FileText className="w-4 h-4" />
+                              <span>View Minutes (PDF)</span>
+                            </a>
+                          )}
                         </div>
 
-                        <Link
-                          to={`/events/${ev.slug}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#D7B65A] hover:text-[#E8D89A] transition-colors group-hover:translate-x-0.5 transform duration-200"
-                        >
-                          <span>Details</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          )}
-        </div>
+                        <h2 className="font-display text-2xl font-semibold text-[#F5F1E8]">
+                          {m.title}
+                        </h2>
+
+                        <div className="flex flex-wrap items-center gap-5 text-xs text-[#8E9DAE]">
+                          <span className="flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5 text-[#C9A961]" />
+                            {m.date}
+                          </span>
+                          {(m.startTime || m.endTime) && (
+                            <span className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-[#C9A961]" />
+                              {[m.startTime, m.endTime].filter(Boolean).join(" – ")}
+                            </span>
+                          )}
+                          {m.venue && (
+                            <span className="flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#C9A961]" />
+                              {m.venue}
+                            </span>
+                          )}
+                          {m.meetingLink && (m.mode === "Online" || m.mode === "Hybrid") && (
+                            <a
+                              href={m.meetingLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[#C9A961] hover:text-[#A88842]"
+                            >
+                              <span>Meeting Link</span>
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
+
+                        {m.agenda && (
+                          <div className="pt-3 border-t border-[rgba(245,241,232,0.12)]">
+                            <p className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] mb-1">
+                              Agenda
+                            </p>
+                            <p className="text-sm text-[#8E9DAE] whitespace-pre-line leading-relaxed">
+                              {m.agenda}
+                            </p>
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
       </main>
 
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

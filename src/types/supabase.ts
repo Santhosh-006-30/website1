@@ -71,6 +71,11 @@ export interface Database {
         Insert: Omit<Career, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<Career, 'id'>>;
       };
+      meetings: {
+        Row: Meeting;
+        Insert: Omit<Meeting, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<Meeting, 'id'>>;
+      };
     };
     Functions: {
       is_admin: { Args: Record<never, never>; Returns: boolean };
@@ -102,6 +107,7 @@ export interface Event {
   description: string | null;
   short_description: string | null;
   event_date: string | null;
+  end_date?: string | null;
   display_date: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -114,7 +120,9 @@ export interface Event {
   collaborators: string[];
   tags: string[];
   status: 'draft' | 'published' | 'archived';
+  event_status?: 'upcoming' | 'past' | null;
   featured: boolean;
+  featured_on_home?: boolean;
   cover_image_url: string | null;
   external_url: string | null;
   instagram_url: string | null;
@@ -236,11 +244,38 @@ export interface TeamMember {
   blood_group: string | null;
   is_executive: boolean;
   display_order: number;
+  show_on_home?: boolean;
+  home_order?: number;
   published: boolean;
   instagram_url: string | null;
   linkedin_url: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export type MeetingType = 'BOD' | 'General Body' | 'District' | 'Other';
+export type MeetingMode = 'In person' | 'Online' | 'Hybrid';
+export type MeetingStatus = 'upcoming' | 'held' | 'cancelled';
+
+export interface Meeting {
+  id: string;
+  type: MeetingType;
+  title: string;
+  meeting_date: string;
+  start_time: string | null;
+  end_time: string | null;
+  mode: MeetingMode;
+  venue: string | null;
+  meeting_link: string | null;
+  agenda: string | null;
+  minutes_file_url: string | null;
+  minutes_storage_path: string | null;
+  minutes_public: boolean;
+  status: MeetingStatus;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export interface WebsiteContent {
@@ -349,7 +384,8 @@ export type AuditEntityType =
   | 'site_setting'
   | 'website_content'
   | 'session'
-  | 'career';
+  | 'career'
+  | 'meeting';
 
 export interface AuditLog {
   id: string;

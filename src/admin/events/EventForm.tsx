@@ -9,17 +9,16 @@ import type { Event } from '../../types/supabase';
 import { EventGalleryManager } from './EventGalleryManager';
 
 const EVENT_CATEGORIES = [
-  'Community Service', 'Leadership', 'Sports', 'Health', 'Education',
-  'Environment', 'Fellowship', 'Professional Development', 'Women Empowerment',
-  'District Event', 'Other',
+  'Leadership', 'District events', 'Sports', 'Health',
+  'Professional development', 'Community service',
+  'Education', 'Environment', 'Fellowship', 'Other',
 ];
 
 const LIA_ROLES = [
   { value: 'Organizer', label: 'Organizer — LIA is primary organizer' },
-  { value: 'Co-Organizer', label: 'Co-Organizer — Joint organization' },
-  { value: 'Collaborator', label: 'Collaborator — LIA collaborated' },
+  { value: 'Co-Organizer', label: 'Co-organizer — Joint organization' },
   { value: 'Participant', label: 'Participant — LIA members attended' },
-  { value: 'Partner', label: 'Partner — Strategic partner' },
+  { value: 'Representative', label: 'Representative — District representation' },
 ];
 
 const EVENT_STATUSES = [
@@ -35,6 +34,7 @@ type EventFormData = {
   description: string;
   short_description: string;
   event_date: string;
+  end_date: string;
   display_date: string;
   start_time: string;
   end_time: string;
@@ -47,7 +47,9 @@ type EventFormData = {
   collaborators_raw: string;
   tags_raw: string;
   status: 'draft' | 'published' | 'archived';
+  event_status: 'auto' | 'upcoming' | 'past';
   featured: boolean;
+  featured_on_home: boolean;
   cover_image_url: string;
   external_url: string;
   instagram_url: string;
@@ -73,6 +75,7 @@ function eventToFormData(event: Event): EventFormData {
     description: event.description ?? '',
     short_description: event.short_description ?? '',
     event_date: event.event_date ?? '',
+    end_date: event.end_date ?? '',
     display_date: event.display_date ?? '',
     start_time: event.start_time ?? '',
     end_time: event.end_time ?? '',
@@ -85,7 +88,9 @@ function eventToFormData(event: Event): EventFormData {
     collaborators_raw: event.collaborators.join('\n'),
     tags_raw: event.tags.join(', '),
     status: event.status,
+    event_status: event.event_status ?? 'auto',
     featured: event.featured,
+    featured_on_home: Boolean(event.featured_on_home ?? event.featured),
     cover_image_url: event.cover_image_url ?? '',
     external_url: event.external_url ?? '',
     instagram_url: event.instagram_url ?? '',
@@ -99,10 +104,11 @@ function eventToFormData(event: Event): EventFormData {
 
 const defaultForm: EventFormData = {
   title: '', subtitle: '', slug: '', description: '', short_description: '',
-  event_date: '', display_date: '', start_time: '', end_time: '',
-  venue: '', city: 'Coimbatore', category: 'Community Service',
+  event_date: '', end_date: '', display_date: '', start_time: '', end_time: '',
+  venue: '', city: 'Coimbatore', category: 'Community service',
   organizer: '', organizer_type: 'LIA', lia_role: 'Organizer',
-  collaborators_raw: '', tags_raw: '', status: 'draft', featured: false,
+  collaborators_raw: '', tags_raw: '', status: 'draft', event_status: 'auto',
+  featured: false, featured_on_home: false,
   cover_image_url: '', external_url: '', instagram_url: '', linkedin_url: '',
   source_platform: '', source_url: '', source_verified: false, year: '',
 };
@@ -182,43 +188,56 @@ export function EventForm() {
     }));
   };
 
-  const buildPayload = (): Omit<Event, 'id' | 'created_at' | 'updated_at'> => ({
-    title: form.title.trim(),
-    subtitle: form.subtitle.trim() || null,
-    slug: form.slug.trim(),
-    description: form.description.trim() || null,
-    short_description: form.short_description.trim() || null,
-    event_date: form.event_date || null,
-    display_date: form.display_date.trim() || null,
-    start_time: form.start_time || null,
-    end_time: form.end_time || null,
-    venue: form.venue.trim() || null,
-    city: form.city.trim() || null,
-    category: form.category,
-    organizer: form.organizer.trim() || null,
-    organizer_type: form.organizer_type,
-    lia_role: form.lia_role,
-    collaborators: form.collaborators_raw
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    tags: form.tags_raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    status: form.status,
-    featured: form.featured,
-    cover_image_url: form.cover_image_url.trim() || null,
-    external_url: form.external_url.trim() || null,
-    instagram_url: form.instagram_url.trim() || null,
-    linkedin_url: form.linkedin_url.trim() || null,
-    source_platform: form.source_platform.trim() || null,
-    source_url: form.source_url.trim() || null,
-    source_verified: form.source_verified,
-    year: form.year ? parseInt(form.year) : null,
-    created_by: null,
-    updated_by: null,
-  });
+  const buildPayload = (): Omit<Event, 'id' | 'created_at' | 'updated_at'> => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const derivedEventStatus: 'upcoming' | 'past' =
+      form.event_status === 'auto'
+        ? form.event_date && form.event_date >= todayStr
+          ? 'upcoming'
+          : 'past'
+        : form.event_status;
+
+    return {
+      title: form.title.trim(),
+      subtitle: form.subtitle.trim() || null,
+      slug: form.slug.trim(),
+      description: form.description.trim() || null,
+      short_description: form.short_description.trim() || null,
+      event_date: form.event_date || null,
+      end_date: form.end_date || null,
+      display_date: form.display_date.trim() || null,
+      start_time: form.start_time || null,
+      end_time: form.end_time || null,
+      venue: form.venue.trim() || null,
+      city: form.city.trim() || null,
+      category: form.category,
+      organizer: form.organizer.trim() || null,
+      organizer_type: form.organizer_type,
+      lia_role: form.lia_role,
+      collaborators: form.collaborators_raw
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      tags: form.tags_raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      status: form.status,
+      event_status: derivedEventStatus,
+      featured: form.featured,
+      featured_on_home: form.featured_on_home,
+      cover_image_url: form.cover_image_url.trim() || null,
+      external_url: form.external_url.trim() || null,
+      instagram_url: form.instagram_url.trim() || null,
+      linkedin_url: form.linkedin_url.trim() || null,
+      source_platform: form.source_platform.trim() || null,
+      source_url: form.source_url.trim() || null,
+      source_verified: form.source_verified,
+      year: form.year ? parseInt(form.year) : null,
+      created_by: null,
+      updated_by: null,
+    };
+  };
 
   const handleSave = async () => {
     if (!form.title.trim()) { toast.error('Event title is required.'); return; }
@@ -338,8 +357,20 @@ export function EventForm() {
               <input type="date" className={inputCls} value={form.event_date} onChange={(e) => handleDateChange(e.target.value)} />
             </FormField>
 
+            <FormField label="End Date" hint="Optional multi-day event end date">
+              <input type="date" className={inputCls} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} />
+            </FormField>
+
             <FormField label="Display Date" hint="Human-readable date shown on cards (e.g. '18 July 2026')">
               <input className={inputCls} value={form.display_date} onChange={(e) => set('display_date', e.target.value)} placeholder="18 July 2026" />
+            </FormField>
+
+            <FormField label="Event Timeline Status" hint="Auto derives upcoming/past from date; override here if needed">
+              <select className={inputCls + ' cursor-pointer'} value={form.event_status} onChange={(e) => set('event_status', e.target.value as 'auto' | 'upcoming' | 'past')}>
+                <option value="auto">Auto (from Event Date)</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+              </select>
             </FormField>
 
             <FormField label="Start Time">
@@ -427,6 +458,17 @@ export function EventForm() {
                 className="w-4 h-4 accent-[#D7B65A]"
               />
               <label htmlFor="featured" className="text-sm text-slate-300">Featured event (shown prominently)</label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="featured_on_home"
+                checked={form.featured_on_home}
+                onChange={(e) => set('featured_on_home', e.target.checked)}
+                className="w-4 h-4 accent-[#D7B65A]"
+              />
+              <label htmlFor="featured_on_home" className="text-sm text-slate-300">Featured on Home (pins to the large Home card)</label>
             </div>
 
             <div className="flex items-center gap-3">

@@ -46,6 +46,8 @@ export const TeamMemberForm: React.FC = () => {
     blood_group: '',
     is_executive: true,
     display_order: 0,
+    show_on_home: false,
+    home_order: 0,
     published: true,
     instagram_url: '',
     linkedin_url: '',
@@ -67,6 +69,8 @@ export const TeamMemberForm: React.FC = () => {
           blood_group: member.blood_group || '',
           is_executive: member.is_executive,
           display_order: member.display_order || 0,
+          show_on_home: Boolean(member.show_on_home),
+          home_order: member.home_order || 0,
           published: member.published,
           instagram_url: member.instagram_url || '',
           linkedin_url: member.linkedin_url || '',
@@ -143,6 +147,8 @@ export const TeamMemberForm: React.FC = () => {
         blood_group: formData.blood_group.trim() || null,
         is_executive: formData.is_executive,
         display_order: Number(formData.display_order) || 0,
+        show_on_home: formData.show_on_home,
+        home_order: Number(formData.home_order) || 0,
         published: formData.published,
         instagram_url: formData.instagram_url.trim() || null,
         linkedin_url: formData.linkedin_url.trim() || null,
@@ -433,7 +439,7 @@ export const TeamMemberForm: React.FC = () => {
             </div>
 
             {/* Display Order & Toggles */}
-            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <div className="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                   Display Order
@@ -446,7 +452,19 @@ export const TeamMemberForm: React.FC = () => {
                 />
               </div>
 
-              <div className="sm:col-span-2 flex flex-col sm:flex-row gap-4 sm:pt-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Home Order (1 = President, 2–3 = Secretaries)
+                </label>
+                <input
+                  type="number"
+                  value={formData.home_order}
+                  onChange={(e) => setFormData({ ...formData, home_order: Number(e.target.value) })}
+                  className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#D7B65A]/60"
+                />
+              </div>
+
+              <div className="sm:col-span-2 flex flex-wrap gap-6 pt-2">
                 <label className="flex items-center gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -454,7 +472,17 @@ export const TeamMemberForm: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, is_executive: e.target.checked })}
                     className="w-4 h-4 rounded border-white/20 text-[#D7B65A] focus:ring-0 bg-[#07111F]"
                   />
-                  <span className="text-xs text-white font-medium">Executive Board</span>
+                  <span className="text-xs text-white font-medium">Executive Council</span>
+                </label>
+
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.show_on_home}
+                    onChange={(e) => setFormData({ ...formData, show_on_home: e.target.checked })}
+                    className="w-4 h-4 rounded border-white/20 text-[#D7B65A] focus:ring-0 bg-[#07111F]"
+                  />
+                  <span className="text-xs text-white font-medium">Show on Home Page</span>
                 </label>
 
                 <label className="flex items-center gap-2.5 cursor-pointer">

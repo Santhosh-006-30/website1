@@ -15,13 +15,11 @@ import {
   Mail,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
 } from 'lucide-react';
 import { getCareerBySlug } from '../services/careers';
 import type { Career } from '../types/supabase';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
 
 import { SEO } from './SEO';
 
@@ -30,7 +28,6 @@ export const CareerDetailPage: React.FC = () => {
   const [career, setCareer] = useState<Career | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
 
   useEffect(() => {
@@ -169,7 +166,7 @@ export const CareerDetailPage: React.FC = () => {
       />
 
       {/* Top Navbar */}
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -448,7 +445,7 @@ export const CareerDetailPage: React.FC = () => {
                       href={career.application_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-[#D7B65A] to-[#B3933B] text-[#07111F] hover:brightness-110 shadow-lg shadow-[#D7B65A]/25 transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 font-nav font-semibold uppercase tracking-wider text-xs bg-[#C9A961] hover:bg-[#A88842] text-[#07111F] transition-colors cursor-pointer"
                     >
                       {career.application_label || 'Apply Now'}
                       <ExternalLink className="w-4 h-4" />
@@ -469,9 +466,8 @@ export const CareerDetailPage: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-[11px] text-slate-400 space-y-1">
-                      <span className="font-semibold text-slate-300 block flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#D7B65A]" />
+                    <div className="p-3.5 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] text-[11px] text-[#8E9DAE] space-y-1">
+                      <span className="font-semibold text-[#C9A961] block">
                         Rotaract LIA Endorsement
                       </span>
                       <p>
@@ -504,15 +500,8 @@ export const CareerDetailPage: React.FC = () => {
         </div>
       </main>
 
-      {/* Global Join Modal */}
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-
       {/* Footer */}
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

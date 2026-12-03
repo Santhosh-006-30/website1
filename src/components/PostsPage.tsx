@@ -8,13 +8,11 @@ import {
   ArrowRight,
   Search,
   ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 import { getPublishedPosts } from '../services/posts';
 import type { Post } from '../types/supabase';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { JoinUs } from './JoinUs';
 import { SEO } from './SEO';
 import { calculateReadingTime } from '../lib/sanitizeHtml';
 
@@ -23,7 +21,6 @@ export const PostsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -77,7 +74,7 @@ export const PostsPage: React.FC = () => {
         canonicalPath="/posts"
       />
 
-      <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -204,8 +201,7 @@ export const PostsPage: React.FC = () => {
                   <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D7B65A]/15 text-[#D7B65A] border border-[#D7B65A]/30">
-                          <Sparkles className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-bold uppercase tracking-wider bg-[#C9A961] text-[#07111F]">
                           Featured
                         </span>
                         <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
@@ -331,12 +327,7 @@ export const PostsPage: React.FC = () => {
         </div>
       </main>
 
-      <JoinUs
-        isModalOpen={isJoinModalOpen}
-        onCloseModal={() => setIsJoinModalOpen(false)}
-        onOpenModal={() => setIsJoinModalOpen(true)}
-      />
-      <Footer onOpenJoinModal={() => setIsJoinModalOpen(true)} />
+      <Footer />
     </div>
   );
 };

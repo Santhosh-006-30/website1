@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Calendar, FileText, FolderKanban, Image,
+  LayoutDashboard, Calendar, CalendarClock, FileText, FolderKanban, Image,
   Users, Globe, Settings, LogOut, ChevronLeft, ChevronRight,
   Shield, Menu, X, Activity, UserCog, User, Briefcase, BarChart3
 } from 'lucide-react';
@@ -25,6 +25,7 @@ function SidebarContent({ collapsed, onLogout }: SidebarContentProps) {
   const navItems: NavItem[] = [
     { to: '/admin', icon: <LayoutDashboard className="w-5 h-5" />, label: 'Dashboard', end: true },
     { to: '/admin/events', icon: <Calendar className="w-5 h-5" />, label: 'Events' },
+    { to: '/admin/meetings', icon: <CalendarClock className="w-5 h-5" />, label: 'Meetings' },
     { to: '/admin/posts', icon: <FileText className="w-5 h-5" />, label: 'Posts' },
     { to: '/admin/projects', icon: <FolderKanban className="w-5 h-5" />, label: 'Projects' },
     { to: '/admin/careers', icon: <Briefcase className="w-5 h-5" />, label: 'Careers' },

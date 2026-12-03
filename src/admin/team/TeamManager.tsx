@@ -222,15 +222,22 @@ export const TeamManager: React.FC = () => {
                     </td>
 
                     <td className="py-4 px-4 whitespace-nowrap">
-                      <span
-                        className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${
-                          member.is_executive
-                            ? 'bg-[#D7B65A]/10 text-[#D7B65A] border-[#D7B65A]/30'
-                            : 'bg-white/5 text-slate-300 border-white/10'
-                        }`}
-                      >
-                        {member.is_executive ? 'Executive Board' : 'Team Member'}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${
+                            member.is_executive
+                              ? 'bg-[#D7B65A]/10 text-[#D7B65A] border-[#D7B65A]/30'
+                              : 'bg-white/5 text-slate-300 border-white/10'
+                          }`}
+                        >
+                          {member.is_executive ? 'Executive Council' : 'General Board'}
+                        </span>
+                        {member.show_on_home && (
+                          <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-[#C9A961] text-[#07111F]">
+                            Home #{member.home_order ?? 0}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <td className="py-4 px-4 whitespace-nowrap">

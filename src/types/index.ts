@@ -46,15 +46,20 @@ export type Event = {
   subtitle?: string;
   slug: string;
   date?: string;
+  endDate?: string;
   displayDate?: string;
+  startTime?: string;
+  endTime?: string;
   year: number;
   category: string;
   status: "completed" | "upcoming";
+  eventStatus?: "upcoming" | "past";
   location?: string;
   description: string;
   shortDescription: string;
   image?: string;
   featured: boolean;
+  featuredOnHome?: boolean;
   organizerType: "LIA" | "LIA_COLLABORATION" | "DISTRICT" | "EXTERNAL";
   liaRole: "ORGANIZER" | "CO_ORGANIZER" | "PARTICIPANT" | "REPRESENTATIVE";
   organizer?: string;
@@ -102,9 +107,41 @@ export type TeamMember = {
   department?: string;
   bloodGroup?: string;
   isExecutive?: boolean;
+  showOnHome?: boolean;
+  homeOrder?: number;
   roleCategory?: 'PRESIDENT' | 'EXECUTIVE' | 'DIRECTOR' | 'PROJECT_LEAD' | 'MEMBER';
   linkedin?: string;
   instagram?: string;
+};
+
+export type MeetingPublic = {
+  id: string;
+  type: 'BOD' | 'General Body' | 'District' | 'Other';
+  title: string;
+  date: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  mode: 'In person' | 'Online' | 'Hybrid';
+  venue?: string | null;
+  meetingLink?: string | null;
+  agenda?: string | null;
+  minutesFileUrl?: string | null;
+  minutesPublic: boolean;
+  status: 'upcoming' | 'held' | 'cancelled';
+};
+
+export type FlagshipProgramme = {
+  id: string;
+  title: string;
+  subtitle: string;
+  avenue: string;
+  cadence: string;
+  description: string;
+  image: string;
+  metrics: { label: string; value: string }[];
+  partners: string[];
+  relatedPath: string;
+  relatedLabel: string;
 };
 
 export type Milestone = {

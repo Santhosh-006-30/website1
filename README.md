@@ -1,63 +1,60 @@
 # Rotaract Club of Lead India Ahead (LIA) — Official Website & Admin CMS
 
-Official web platform for the **Rotaract Club of Lead India Ahead** (Rotaract District 3206, Coimbatore). 
-Features a public-facing website built with high-performance glassmorphism aesthetics, paired with a custom, secure **Admin CMS** powered by Supabase.
+Official web platform for the **Rotaract Club of Lead India Ahead** (Rotaract District 3206, Coimbatore, Club ID: 90062), sponsored by the **Rotary Club of Coimbatore Texcity**.
+Built for Rotary Year 2026–27 (`TEAM LIA` · `MAAYON`) with a dark navy and gold editorial design system (`#07111F`, `#0E1F38`, `#152A4A`, `#040812`, `#C9A961`, `#F5F1E8`) paired with a Supabase-powered **Admin CMS**.
 
 ---
 
-## 🌟 Key Capabilities
+## Key Pages & Routes
 
 ### Public Portal
-- **Hero & Mission**: Dynamic theme showcase, leadership identity, and interactive stats.
-- **Verified Events Timeline**: Chronological records with categories, dates, venues, and modals.
-- **Signature Projects**: Asymmetric interactive cards detailing community initiatives and impact metrics.
-- **Leadership & Board**: Board of Directors directory with appointment letter view modal.
-- **Photo Gallery**: Masonry grid with category filters and full-screen lightbox preview.
+- **Home (`/`)**: Hero group photo & slogan, About us summary, Leadership spotlight (President + two Secretaries), 4-tile Action Band, Latest 3 Events + Next Meeting strip, and Footer.
+- **About (`/about`)**: Who we are, Charter record, Vision & Mission, Theme 2026–27 (`MAAYON` / `TEAM LIA`), Six Avenues of Service, The 4-Way Test, Timeline, Impact figures, and Partners. (`/impact` redirects to `/about`.)
+- **Team (`/team`)**: Full 2026–27 Board of Directors separated into **Executive Council** and **General Board**, with profile and appointment-letter modals.
+- **Events (`/events`, `/events/:slug`)**: Tabs for **Upcoming**, **Past**, and **Meetings**, with year and category filters, role badges, and public meeting minutes PDF downloads.
+- **Projects (`/projects`, `/projects/:slug`)**: Featured project spotlight, category filters, and impact metrics.
+- **Flagships (`/flagships`)**: Signature club programmes (Project DHEEMA, Mann Shakthi / Mind Matters, Nalaya Vidiyal, 5-A-Side Kids Football Tournament).
+- **Gallery (`/gallery`)**: All Photos and By Album views with full-screen lightbox.
+- **Contact (`/contact`)**: Official secretariat contact details and inquiry form.
+- **Join (`/join`)**: Two application paths (**Join as a Member** and **Join as a Volunteer**).
+- **News & Careers (`/posts`, `/careers`)**: Linked from the footer for articles and career/fellowship opportunities.
 - **Zero-Downtime Fallbacks**: Automatically falls back to static verified club records if Supabase is offline or unconfigured.
 
 ### Admin CMS (`/admin`)
-- **Secure Authentication**: Supabase Auth with server-side Row Level Security (RLS) enforcement and role verification.
-- **Events Management**: Create, edit, publish/unpublish, archive, and manage multi-photo galleries per event.
-- **Posts & Articles**: Rich text editor powered by Tiptap (headings, lists, quotes, formatting, links).
-- **Projects CMS**: Track signature initiatives, update impact metrics, and associate partner clubs.
-- **Photo Gallery CMS**: Create event-linked or standalone albums, batch drag-and-drop uploads to Supabase Storage.
-- **Leadership & Team**: Manage board appointments, upload profile pictures and official appointment letters.
-- **Homepage Content**: Live customization of headlines, impact numbers, vision, and join-us links.
-- **Global Settings**: Configure club metadata, contact details, social links, and SEO tags.
+- **Secure Authentication**: Supabase Auth with server-side Row Level Security (RLS) enforcement and role verification (demo fallback disabled in production builds).
+- **Dashboard**: Counts for upcoming events, next meeting, and pending drafts, with shortcuts to add events and meetings.
+- **Events Management**: Create, edit, publish/unpublish, archive, manage multi-photo galleries, start/end times, `featured_on_home`, and `upcoming`/`past` status.
+- **Meetings & Minutes (`/admin/meetings`)**: Schedule BOD, General Body, and District meetings, upload minutes PDFs to Supabase Storage, and toggle `minutes_public`.
+- **Team & Leadership (`/admin/team`)**: Manage board appointments, display order, `show_on_home`, `home_order`, profile photos, and appointment letters.
+- **Posts, Projects, Gallery, Careers, Content & Settings**: Full CMS modules with audit logging.
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS 3.4
+- **Typography**: Playfair Display, Inter, Poppins
 - **Routing**: React Router v7
-- **Animations**: Framer Motion
 - **Icons**: Lucide React
 - **Rich Text**: Tiptap
-- **Backend & Database**: Supabase (PostgreSQL 15+, Auth, Storage, RLS)
+- **Backend & Database**: Supabase (PostgreSQL, Auth, Storage, RLS)
 - **Deployment**: Vercel (SPA rewrites configured in `vercel.json`)
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Prerequisites
 - Node.js 20+
-- A free account on [Supabase](https://supabase.com)
+- A Supabase project ([supabase.com](https://supabase.com))
 
-### 2. Clone & Install
+### 2. Install Dependencies
 ```bash
-git clone https://github.com/Santhosh-006-30/Website.git
-cd Website
 npm install
 ```
 
 ### 3. Configure Environment Variables
-Copy `.env.example` to `.env.local`:
-```bash
-cp .env.example .env.local
-```
-Fill in your Supabase credentials:
+Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key-here
@@ -67,64 +64,27 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 ```bash
 npm run dev
 ```
-- Public website: `http://localhost:5173`
-- Admin CMS login: `http://localhost:5173/admin/login`
+- Public website: `http://localhost:5173` (or next available port if `5173` is in use)
+- Admin CMS login: `/admin/login`
 
 ---
 
-## 🗄 Supabase Database & Storage Setup
+## Supabase Database & Storage Setup
 
-Run the migrations in order via the **Supabase SQL Editor**:
-
-### Step 1: Run `001_initial_schema.sql`
-Creates all tables (`profiles`, `events`, `event_images`, `posts`, `projects`, `project_images`, `gallery_albums`, `gallery_images`, `team_members`, `website_content`, `site_settings`), custom types, RLS security policies, and the `is_admin()` function.
-
-### Step 2: Run `002_seed_data.sql`
-Seeds the database with existing club events, signature projects, team members, gallery photos, and website copy.
-
-### Step 3: Run `003_storage_policies.sql`
-Sets up public read access and admin-only upload/delete permissions for:
-- `event-images`
-- `project-images`
-- `gallery-images`
-- `team-images`
-
-### Step 4: Create the First Administrator
-1. In Supabase Dashboard, go to **Authentication -> Users** and click **Add User**.
-2. Enter the admin email and a secure password.
-3. In the SQL Editor, grant admin privileges to that user:
-```sql
-UPDATE public.profiles
-SET role = 'admin'
-WHERE id = 'USER_UUID_FROM_AUTH_USERS';
-```
-*(Alternatively, insert a profile record if not automatically created by trigger)*.
+Run the SQL migrations in order via the **Supabase SQL Editor**:
+1. `supabase/migrations/001_initial_schema.sql` — Core tables, triggers, and RLS policies.
+2. `supabase/migrations/002_seed_data.sql` — Seed club events, projects, team members, gallery items, and copy.
+3. `supabase/migrations/003_storage_policies.sql` — Storage bucket policies for `event-images`, `project-images`, `gallery-images`, and `team-images`.
+4. `supabase/migrations/004_cms_v2.sql` — Multi-role RBAC (`super_admin`, `admin`, `editor`, `viewer`) and `audit_logs`.
+5. `supabase/migrations/005_careers.sql` — Careers & opportunities module.
+6. `supabase/migrations/006_admin_transition.sql` — Primary admin governance setup.
+7. `supabase/migrations/007_redesign_cms.sql` — `events` (`end_date`, `featured_on_home`, `event_status`), `team_members` (`show_on_home`, `home_order`), `meetings` table, and `meeting-minutes` storage bucket.
 
 ---
 
-## 🌐 Production Deployment (Vercel)
+## Production Deployment (Vercel)
 
-The repository includes `vercel.json` with SPA routing configuration:
-```json
-{
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
-}
-```
-
-In your Vercel Project Settings, add these Environment Variables:
+`vercel.json` includes SPA routing rewrites to `/index.html`.
+Set these Environment Variables in your Vercel Project Settings:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
-
----
-
-## 🛡 Security Architecture
-
-- **No Secret Keys in Frontend**: Only `VITE_SUPABASE_ANON_KEY` is exposed to the browser.
-- **Server-Side Authorization**: Every table is protected with PostgreSQL Row Level Security (`RLS`).
-- **Storage Protection**: Non-admin users cannot upload or delete files from storage buckets.
-- **Generic Auth Errors**: Prevents username/email harvesting on the login portal.

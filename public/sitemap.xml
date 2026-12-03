@@ -14,11 +14,32 @@
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
-  <!-- Impact & Milestones Hub -->
+  <!-- About Hub (merged About + Impact) -->
   <url>
-    <loc>https://lia-website-nu.vercel.app/impact</loc>
-    <lastmod>2026-09-22</lastmod>
+    <loc>https://lia-website-nu.vercel.app/about</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Flagships Hub -->
+  <url>
+    <loc>https://lia-website-nu.vercel.app/flagships</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Contact -->
+  <url>
+    <loc>https://lia-website-nu.vercel.app/contact</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <!-- Join -->
+  <url>
+    <loc>https://lia-website-nu.vercel.app/join</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Team & Leadership Hub -->

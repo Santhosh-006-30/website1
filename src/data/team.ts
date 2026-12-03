@@ -13,6 +13,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     collegeOrCompany: "SNS College of Technology, Coimbatore",
     bloodGroup: "O+ve",
     isExecutive: true,
+    showOnHome: true,
+    homeOrder: 1,
   },
   {
     id: "harsith-s",
@@ -54,6 +56,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     collegeOrCompany: "Karpagam Academy of Higher Education",
     bloodGroup: "B+ve",
     isExecutive: true,
+    showOnHome: true,
+    homeOrder: 2,
   },
   {
     id: "manishasree",
@@ -68,6 +72,8 @@ export const TEAM_MEMBERS: TeamMember[] = [
     collegeOrCompany: "Karpagam Academy of Higher Education",
     bloodGroup: "O+ve",
     isExecutive: true,
+    showOnHome: true,
+    homeOrder: 3,
   },
   {
     id: "prasanna-g",
