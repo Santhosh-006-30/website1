@@ -187,18 +187,15 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   {featuredProject.impactMetrics && featuredProject.impactMetrics.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[rgba(245,241,232,0.12)]">
-                      {featuredProject.impactMetrics.map((m) => (
-                        <div key={m.label}>
-                          <div className="font-display text-lg font-semibold text-[#C9A961]">
-                            {m.value}
-                          </div>
-                          <div className="font-nav text-[10px] uppercase tracking-[0.08em] text-[#8E9DAE]">
-                            {m.label}
-                          </div>
-                        </div>
+                    <p className="pt-4 border-t border-[rgba(245,241,232,0.12)] text-base text-[#F5F1E8]">
+                      {featuredProject.impactMetrics.map((m, idx) => (
+                        <span key={m.label}>
+                          {idx > 0 && <span className="text-[#8E9DAE] mx-2">·</span>}
+                          <strong className="font-semibold text-[#C9A961]">{m.value}</strong>{" "}
+                          <span className="text-[#8E9DAE]">{m.label}</span>
+                        </span>
                       ))}
-                    </div>
+                    </p>
                   )}
                 </div>
               </Link>

@@ -5,6 +5,7 @@ import type { Event as PublicEvent, MeetingPublic } from "../types";
 import { getPublishedEvents } from "../services/events";
 import { getPublishedMeetings } from "../services/meetings";
 import {
+  formatEventDateChip,
   getNormalizedStaticEvents,
   mapDbEventToPublicEvent,
 } from "../lib/publicQueries";
@@ -14,13 +15,6 @@ import { SEO } from "./SEO";
 import { SITE_CONFIG, getCanonicalUrl } from "../config/site";
 
 type EventsTab = "upcoming" | "past" | "meetings";
-
-const ROLE_LABELS: Record<string, string> = {
-  ORGANIZER: "Organizer",
-  CO_ORGANIZER: "Joint",
-  PARTICIPANT: "Participant",
-  REPRESENTATIVE: "District",
-};
 
 export const EventsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -265,53 +259,36 @@ export const EventsPage: React.FC = () => {
                       <Link
                         key={ev.id}
                         to={`/events/${ev.slug}`}
-                        className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col justify-between"
+                        className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col"
                       >
-                        <div>
-                          <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
-                            <img
-                              src={ev.image || "/assets/events/the-one.jpg"}
-                              alt={ev.title}
-                              loading="eager"
-                              decoding="async"
-                              onError={(e) => {
-                                const target = e.currentTarget;
-                                if (!target.src.includes("/assets/events/the-one.jpg")) {
-                                  target.src = "/assets/events/the-one.jpg";
-                                }
-                              }}
-                              className="w-full h-full object-cover object-center"
-                            />
-                          </div>
-
-                          <div className="p-6 space-y-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
-                                {ev.displayDate || ev.date}
-                              </span>
-                              <span className="px-2 py-0.5 border border-[rgba(245,241,232,0.12)] font-nav text-[10px] font-semibold uppercase tracking-[0.1em] text-[#C9A961]">
-                                {ROLE_LABELS[ev.liaRole] || ev.liaRole}
-                              </span>
-                            </div>
-
-                            <h2 className="font-display text-xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
-                              {ev.title}
-                            </h2>
-
-                            <p className="text-sm text-[#8E9DAE] leading-relaxed line-clamp-3">
-                              {ev.shortDescription || ev.description}
-                            </p>
-                          </div>
+                        <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
+                          <img
+                            src={ev.image || "/assets/events/the-one.jpg"}
+                            alt={ev.title}
+                            loading="eager"
+                            decoding="async"
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              if (!target.src.includes("/assets/events/the-one.jpg")) {
+                                target.src = "/assets/events/the-one.jpg";
+                              }
+                            }}
+                            className="w-full h-full object-cover object-center"
+                          />
                         </div>
 
-                        <div className="px-6 py-4 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between text-xs text-[#8E9DAE]">
-                          <span className="flex items-center gap-1.5 truncate">
-                            <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
-                            <span className="truncate">{ev.location || "Coimbatore"}</span>
+                        <div className="p-6 space-y-3">
+                          <span className="inline-block px-3 py-1 bg-[#C9A961] text-[#07111F] font-nav text-xs font-semibold uppercase tracking-[0.12em]">
+                            {formatEventDateChip(ev.date, ev.displayDate)}
                           </span>
-                          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] shrink-0">
-                            Details →
-                          </span>
+
+                          <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
+                            {ev.title}
+                          </h2>
+
+                          <p className="text-base text-[#8E9DAE] leading-relaxed line-clamp-1">
+                            {ev.shortDescription || ev.subtitle || ev.description}
+                          </p>
                         </div>
                       </Link>
                     ))}

@@ -168,10 +168,10 @@ export const Navbar = (_props: NavbarProps) => {
                   <Link
                     to={item.to}
                     aria-current={active ? "page" : undefined}
-                    className={`font-nav text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] py-2 border-b-2 transition-colors whitespace-nowrap ${
+                    className={`lia-nav-link font-nav text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] py-2 transition-colors whitespace-nowrap ${
                       active
-                        ? "text-[#C9A961] border-[#C9A961]"
-                        : "text-[#F5F1E8] border-transparent hover:text-[#C9A961]"
+                        ? "text-[#C9A961]"
+                        : "text-[#F5F1E8] hover:text-[#C9A961]"
                     }`}
                   >
                     {item.label}

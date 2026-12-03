@@ -134,12 +134,35 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex, onClose }) =>
   );
 };
 
+function buildFallbackAlbums(photos: GalleryImage[]): AlbumWithImages[] {
+  const groups = new Map<string, GalleryImage[]>();
+  for (const photo of photos) {
+    const key = (photo.category || "CLUB ARCHIVE").trim().toUpperCase();
+    const bucket = groups.get(key) || [];
+    bucket.push(photo);
+    groups.set(key, bucket);
+  }
+  return Array.from(groups.entries()).map(([category, images]) => ({
+    id: `album-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    name: category.charAt(0) + category.slice(1).toLowerCase(),
+    slug: category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    description: `${images.length} archived photograph${images.length === 1 ? "" : "s"} from Rotaract LIA ${category.toLowerCase()}.`,
+    cover_image_url: images[0]?.image_url ?? null,
+    event_id: null,
+    sort_order: 0,
+    published: true,
+    created_at: "",
+    updated_at: "",
+    images,
+  }));
+}
+
 export const GalleryPage = () => {
   const [albums, setAlbums] = useState<AlbumWithImages[]>([]);
   const [allPhotos, setAllPhotos] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"all" | "albums">("all");
+  const [viewMode, setViewMode] = useState<"all" | "albums">("albums");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxPhotos, setLightboxPhotos] = useState<GalleryImage[]>([]);
@@ -160,18 +183,19 @@ export const GalleryPage = () => {
           images: album.images.map(normalizeGalleryImage),
         }));
         const normalizedFlat = flatImages.map(normalizeGalleryImage);
-        setAlbums(normalizedAlbums);
-        if (normalizedAlbums.length > 0) {
-          setViewMode("albums");
-        }
-        setAllPhotos(
+        const photos =
           normalizedFlat.length > 0
             ? normalizedFlat
-            : GALLERY_ITEMS.map(staticToGalleryImage)
+            : GALLERY_ITEMS.map(staticToGalleryImage);
+        setAllPhotos(photos);
+        setAlbums(
+          normalizedAlbums.length > 0 ? normalizedAlbums : buildFallbackAlbums(photos)
         );
       } catch {
         if (mounted) {
-          setAllPhotos(GALLERY_ITEMS.map(staticToGalleryImage));
+          const fallbackPhotos = GALLERY_ITEMS.map(staticToGalleryImage);
+          setAllPhotos(fallbackPhotos);
+          setAlbums(buildFallbackAlbums(fallbackPhotos));
         }
       } finally {
         if (mounted) setLoading(false);
@@ -225,6 +249,20 @@ export const GalleryPage = () => {
               <button
                 type="button"
                 onClick={() => {
+                  setViewMode("albums");
+                  setSelectedAlbumId(null);
+                }}
+                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                  viewMode === "albums"
+                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                }`}
+              >
+                Albums ({albums.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setViewMode("all");
                   setSelectedAlbumId(null);
                 }}
@@ -236,25 +274,11 @@ export const GalleryPage = () => {
               >
                 All Photos ({allPhotos.length})
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("albums");
-                  setSelectedAlbumId(null);
-                }}
-                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
-                  viewMode === "albums"
-                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
-                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
-                }`}
-              >
-                By Album ({albums.length})
-              </button>
             </div>
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section className="py-16 md:py-24">
           <div className="max-w-[1200px] mx-auto px-6">
             {loading ? (
               <div className="py-16 text-center text-sm text-[#8E9DAE]">Loading gallery…</div>

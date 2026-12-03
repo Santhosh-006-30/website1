@@ -29,6 +29,7 @@
     background-color: #07111F;
     color: #F5F1E8;
     font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
     line-height: 1.65;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -98,7 +99,7 @@
   .lia-btn-outline {
     border: 1px solid #C9A961;
     color: #C9A961;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -112,7 +113,7 @@
   .lia-btn-solid {
     background-color: #C9A961;
     color: #07111F;
-    font-family: 'Poppins', 'Inter', sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -120,6 +121,38 @@
   }
   .lia-btn-solid:hover {
     background-color: #A88842;
+  }
+
+  /* Quiet underline draw on nav hover */
+  .lia-nav-link {
+    position: relative;
+  }
+  .lia-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: #C9A961;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 250ms ease;
+  }
+  .lia-nav-link:hover::after,
+  .lia-nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  /* Quiet 300ms scroll fade-up */
+  .lia-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 300ms ease, transform 300ms ease;
+  }
+  .lia-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   /* Clean surfaces for admin & legacy classes (no blur/glow) */
@@ -186,6 +219,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lia-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   *,
   *::before,
   *::after {

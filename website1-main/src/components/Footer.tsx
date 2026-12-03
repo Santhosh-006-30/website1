@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUp } from "lucide-react";
 import { CLUB_INFO } from "../data/club";
+import { MottoSignature } from "./MottoSignature";
 
 interface FooterProps {
   onOpenJoinModal?: () => void;
@@ -33,14 +34,15 @@ export const Footer = (_props: FooterProps) => {
               </div>
             </div>
 
-            <p className="text-sm text-[#8E9DAE] leading-relaxed max-w-md">
+            <p className="text-base text-[#8E9DAE] leading-relaxed max-w-md">
               Chartered in 2012 under the Rotary Club of Coimbatore Texcity, Rotaract District 3206.
-              We empower dynamic youth, cultivate future leaders, and spearhead transformational social
-              initiatives across Tamil Nadu.
+              Empowering youth through leadership, grassroots service, and fellowship in Coimbatore.
             </p>
 
+            <MottoSignature size="sm" className="pt-1" />
+
             <p className="font-nav text-xs uppercase tracking-[0.1em] text-[#C9A961]">
-              {CLUB_INFO.district} | Sponsored by {CLUB_INFO.sponsorClub}
+              Est. {CLUB_INFO.established} · Club ID {CLUB_INFO.clubId} · {CLUB_INFO.district} · Sponsored by {CLUB_INFO.sponsorClub}
             </p>
           </div>
 

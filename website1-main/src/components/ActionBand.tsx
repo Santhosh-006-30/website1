@@ -4,23 +4,27 @@ import { Section } from "./Section";
 
 const TILES = [
   {
-    title: "Become a Member",
-    description: "Join Rotaract LIA as an active student or young professional member in District 3206.",
+    title: "Join the team",
+    description:
+      "Become a Rotaractor with Team LIA and step into club avenues, fellowships, and leadership.",
     to: "/join?type=member",
   },
   {
-    title: "Volunteer",
-    description: "Contribute your time and skills to health camps, youth sports, and community drives.",
+    title: "Volunteer for a drive",
+    description:
+      "Lend a morning to health camps, school visits, and youth sports clinics across Coimbatore.",
     to: "/join?type=volunteer",
   },
   {
-    title: "Exchange Ideas",
-    description: "Collaborate with us on joint club initiatives, fellowships, and district partnerships.",
+    title: "Bring an idea",
+    description:
+      "Propose a joint club initiative, campus collaboration, or local community partnership.",
     to: "/contact",
   },
   {
-    title: "Service Projects",
-    description: "Explore documented grassroots programmes and measurable community impact.",
+    title: "See our projects",
+    description:
+      "Browse documented grassroots work, flagship programmes, and the members behind them.",
     to: "/projects",
   },
 ];
@@ -28,15 +32,13 @@ const TILES = [
 export const ActionBand = () => {
   return (
     <Section className="lia-band">
-      <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-            Get involved
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
-            Four ways to <em className="italic font-normal">participate</em>
-          </h2>
-        </div>
+      <div className="mb-12 space-y-2">
+        <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+          Get involved
+        </p>
+        <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
+          Four ways to <em className="italic font-normal">step in</em>
+        </h2>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -50,7 +52,7 @@ export const ActionBand = () => {
               <h3 className="font-display text-xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors">
                 {tile.title}
               </h3>
-              <p className="text-sm text-[#8E9DAE] leading-relaxed">
+              <p className="text-base text-[#8E9DAE] leading-relaxed">
                 {tile.description}
               </p>
             </div>

@@ -27,7 +27,7 @@ export const FlagshipsPage: React.FC = () => {
       <Navbar />
 
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
-        <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
+        <section className="py-16 md:py-24 border-b border-[rgba(245,241,232,0.12)]">
           <div className="max-w-[1200px] mx-auto px-6 space-y-4">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
               Signature Programmes
@@ -42,7 +42,7 @@ export const FlagshipsPage: React.FC = () => {
           </div>
         </section>
 
-        <section className="py-12 md:py-16">
+        <section className="py-16 md:py-24">
           <div className="max-w-[1200px] mx-auto px-6 space-y-10">
             {FLAGSHIP_PROGRAMMES.map((item) => (
               <article
@@ -77,24 +77,21 @@ export const FlagshipsPage: React.FC = () => {
                     <p className="font-nav text-xs uppercase tracking-[0.1em] text-[#C9A961]">
                       {item.subtitle}
                     </p>
-                    <p className="text-sm sm:text-base text-[#8E9DAE] leading-relaxed">
+                    <p className="text-base text-[#8E9DAE] leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[rgba(245,241,232,0.12)]">
-                      {item.metrics.map((m) => (
-                        <div key={m.label}>
-                          <div className="font-display text-lg font-semibold text-[#C9A961]">
-                            {m.value}
-                          </div>
-                          <div className="font-nav text-[11px] uppercase tracking-[0.08em] text-[#8E9DAE]">
-                            {m.label}
-                          </div>
-                        </div>
+                    <p className="pt-4 border-t border-[rgba(245,241,232,0.12)] text-base text-[#F5F1E8]">
+                      {item.metrics.map((m, idx) => (
+                        <span key={m.label}>
+                          {idx > 0 && <span className="text-[#8E9DAE] mx-2">·</span>}
+                          <strong className="font-semibold text-[#C9A961]">{m.value}</strong>{" "}
+                          <span className="text-[#8E9DAE]">{m.label}</span>
+                        </span>
                       ))}
-                    </div>
+                    </p>
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[rgba(245,241,232,0.12)]">
                       <p className="text-xs text-[#8E9DAE]">

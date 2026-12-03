@@ -222,3 +222,55 @@ export function selectHomeLeadership(members: TeamMember[]): TeamMember[] {
   );
   return fallback.length > 0 ? fallback : members.slice(0, 3);
 }
+
+const SHORT_MONTHS = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+] as const;
+
+/**
+ * Formats an event or meeting date into a compact gold chip label (e.g. "14 DEC").
+ */
+export function formatEventDateChip(
+  dateStr?: string,
+  displayDate?: string
+): string {
+  if (dateStr) {
+    const iso = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) {
+      const monthIdx = Number(iso[2]) - 1;
+      const month = SHORT_MONTHS[monthIdx];
+      if (month) {
+        return `${String(Number(iso[3])).padStart(2, "0")} ${month}`;
+      }
+    }
+  }
+
+  if (displayDate) {
+    const dayMonth = displayDate
+      .trim()
+      .match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
+    if (dayMonth) {
+      return `${dayMonth[1].padStart(2, "0")} ${dayMonth[2]
+        .slice(0, 3)
+        .toUpperCase()}`;
+    }
+    const monthYear = displayDate.trim().match(/^([A-Za-z]{3,})\s+(\d{4})$/);
+    if (monthYear) {
+      return `${monthYear[1].slice(0, 3).toUpperCase()} ${monthYear[2]}`;
+    }
+    return displayDate.toUpperCase();
+  }
+
+  return dateStr ? dateStr.toUpperCase() : "TBA";
+}

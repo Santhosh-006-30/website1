@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { MottoSignature } from "./MottoSignature";
 
 interface HeroProps {
   onExploreClick?: () => void;
@@ -11,58 +12,59 @@ export const Hero: React.FC<HeroProps> = () => {
   return (
     <section
       id="hero"
-      className="relative mt-16 sm:mt-20 bg-[#040812] border-b border-[rgba(245,241,232,0.12)]"
+      className="mt-16 sm:mt-20 bg-[#07111F] border-b border-[rgba(245,241,232,0.12)]"
     >
-      <div className="relative w-full min-h-[520px] sm:min-h-[600px] lg:min-h-[660px] overflow-hidden">
-        {/* Club group photo (hard crop, faces kept clear below/right) */}
-        <img
-          src="/assets/events/the-one.jpg"
-          alt="Rotaract Club of Lead India Ahead members at the 13th Installation Ceremony"
-          loading="eager"
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
-
-        {/* Subtle flat/directional scrim top-left so text reads cleanly and faces stay clear */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[#07111F]/55 md:bg-transparent md:bg-gradient-to-br md:from-[#07111F]/90 md:via-[#07111F]/45 md:to-transparent"
-        />
-
-        {/* Top-left editorial slogan block */}
-        <div className="relative z-10 max-w-[1200px] mx-auto px-6 pt-12 pb-16 sm:pt-16 md:pt-20">
-          <div className="max-w-xl space-y-5">
+      <div className="max-w-[1200px] mx-auto px-6 py-12 sm:py-16 md:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Top-left slogan block */}
+          <div className="lg:col-span-5 space-y-6 pt-1">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A961]">
               Rotaract Club of Lead India Ahead
             </p>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#F5F1E8] leading-[1.1] tracking-tight">
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8] leading-[1.1] tracking-tight">
               Together, we lead.{" "}
               <span className="block">
-                Together, <em className="italic font-normal text-[#F5F1E8]">we serve.</em>
+                Together, <em className="italic font-normal">we serve.</em>
               </span>
-              <span className="block mt-1 text-2xl sm:text-3xl font-normal italic text-[#C9A961]">
-                Together, we grow.
+              <span className="block">
+                Together, <em className="italic font-normal text-[#C9A961]">we grow.</em>
               </span>
             </h1>
 
-            <p className="font-nav text-xs uppercase tracking-[0.12em] text-[#F5F1E8]/80">
-              District 3206 · Coimbatore · Rotary Year 2026–27
+            <MottoSignature />
+
+            <p className="font-nav text-xs uppercase tracking-[0.12em] text-[#8E9DAE]">
+              Est. 2012 · Club ID 90062 · District 3206 · Coimbatore
             </p>
 
+            {/* Two button levels only: gold outline primary, text link with arrow secondary */}
             <div className="pt-2 flex flex-wrap items-center gap-6">
               <Link
+                to="/join"
+                className="lia-btn-outline px-6 py-3 text-xs"
+              >
+                Join Team LIA
+              </Link>
+              <Link
                 to="/about"
-                className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] border-b border-[#C9A961] pb-1 transition-colors"
+                className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] transition-colors"
               >
                 About the club →
               </Link>
-              <Link
-                to="/events"
-                className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F1E8] hover:text-[#C9A961] transition-colors"
-              >
-                Upcoming &amp; past events →
-              </Link>
+            </div>
+          </div>
+
+          {/* Unobstructed hard-cropped installation photograph (no overlay, clear faces) */}
+          <div className="lg:col-span-7 bg-[#040812] border border-[rgba(245,241,232,0.12)] overflow-hidden">
+            <div className="aspect-[16/10] sm:aspect-[16/11] w-full overflow-hidden">
+              <img
+                src="/assets/events/the-one.jpg"
+                alt="Rotaract Club of Lead India Ahead members at the 13th Installation Ceremony"
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-center"
+              />
             </div>
           </div>
         </div>
