@@ -5,8 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 export function AdminLogin() {
-  const [email, setEmail] = useState('admin@lia.org');
-  const [password, setPassword] = useState('admin123');
+  const defaultDemo = !isSupabaseConfigured && import.meta.env.DEV;
+  const [email, setEmail] = useState(defaultDemo ? 'admin@lia.org' : '');
+  const [password, setPassword] = useState(defaultDemo ? 'admin123' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -86,10 +87,17 @@ export function AdminLogin() {
         >
           <h2 className="text-lg font-semibold text-slate-100 mb-6">Administrator Login</h2>
 
-          {!isSupabaseConfigured && (
+          {!isSupabaseConfigured && import.meta.env.DEV && (
             <div className="flex items-center gap-2.5 p-3.5 rounded-xl mb-6 bg-[#C9A961]/10 border border-[#C9A961]/25 text-[#E8D89A] text-xs">
               <Info className="w-4 h-4 text-[#C9A961] shrink-0" />
-              <span><strong>Instant Admin Access:</strong> Credentials are ready. Click <strong>Sign In</strong> below to enter.</span>
+              <span><strong>Local Dev Mode:</strong> Demo admin credentials are ready. Click <strong>Sign In</strong> below to enter.</span>
+            </div>
+          )}
+
+          {!isSupabaseConfigured && !import.meta.env.DEV && (
+            <div className="flex items-center gap-2.5 p-3.5 rounded-xl mb-6 bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs">
+              <Info className="w-4 h-4 text-amber-400 shrink-0" />
+              <span><strong>Setup Required:</strong> Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in your deployment environment variables.</span>
             </div>
           )}
 
@@ -126,7 +134,7 @@ export function AdminLogin() {
                   }}
                   onFocus={(e) => { e.target.style.borderColor = 'rgba(215,182,90,0.5)'; }}
                   onBlur={(e) => { e.target.style.borderColor = 'rgba(255,255,255,0.1)'; }}
-                  placeholder="admin@lia.org"
+                  placeholder="racleadindiaahead2021@gmail.com"
                 />
               </div>
             </div>

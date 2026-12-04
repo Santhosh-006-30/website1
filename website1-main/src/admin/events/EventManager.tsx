@@ -14,6 +14,7 @@ import {
 } from '../../services/events';
 import type { Event, ContentStatus } from '../../types/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { getAssetUrl } from '../../config/site';
 import { StatusBadge } from '../shared/StatusBadge';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { TableSkeleton } from '../shared/LoadingSpinner';
@@ -231,7 +232,7 @@ export const EventManager: React.FC = () => {
                       <div className="flex items-center gap-3">
                         {event.cover_image_url ? (
                           <img
-                            src={event.cover_image_url}
+                            src={getAssetUrl(event.cover_image_url, '')}
                             alt={event.title}
                             className="w-12 h-12 rounded-xl object-cover border border-white/10 flex-shrink-0"
                           />

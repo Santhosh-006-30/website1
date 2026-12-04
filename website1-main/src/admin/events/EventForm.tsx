@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Save, ArrowLeft, Loader2 } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, Upload, RotateCcw, Image as ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   adminGetEvent, adminCreateEvent, adminUpdateEvent,
 } from '../../services/events';
+import { uploadImage } from '../../services/storage';
+import { EVENTS } from '../../data/events';
+import { getAssetUrl } from '../../config/site';
 import type { Event } from '../../types/supabase';
 import { EventGalleryManager } from './EventGalleryManager';
 
@@ -141,9 +144,11 @@ export function EventForm() {
 
   const [form, setForm] = useState<EventFormData>(defaultForm);
   const [saving, setSaving] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [loading, setLoading] = useState(!isNew);
   const [savedEventId, setSavedEventId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'details' | 'gallery'>('details');
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!isNew && id) {
@@ -186,6 +191,44 @@ export function EventForm() {
       event_date: date,
       year: date ? new Date(date).getFullYear().toString() : prev.year,
     }));
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const entityKey = savedEventId ?? id ?? (form.slug || 'event-cover');
+      const { url } = await uploadImage('event-images', entityKey, file);
+      set('cover_image_url', url);
+      if (savedEventId ?? id) {
+        await adminUpdateEvent(savedEventId ?? id!, { cover_image_url: url });
+      }
+      toast.success('Cover image uploaded and updated.');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to upload cover image.');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
+
+  const handleResetCover = async () => {
+    const staticDefault =
+      EVENTS.find((ev) => ev.slug === form.slug || ev.id === id)?.image ?? '';
+    set('cover_image_url', staticDefault);
+    if (savedEventId ?? id) {
+      try {
+        await adminUpdateEvent(savedEventId ?? id!, {
+          cover_image_url: staticDefault || null,
+        });
+        toast.success(
+          staticDefault ? 'Cover image reset to default.' : 'Cover image cleared.'
+        );
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to reset cover image.');
+      }
+    }
   };
 
   const buildPayload = (): Omit<Event, 'id' | 'created_at' | 'updated_at'> => {
@@ -433,9 +476,67 @@ export function EventForm() {
               <input className={inputCls} value={form.tags_raw} onChange={(e) => set('tags_raw', e.target.value)} placeholder="Sports, Youth, Community Service" />
             </FormField>
 
-            <FormField label="Cover Image URL" hint="Will be overridden by gallery cover if set">
-              <input className={inputCls} value={form.cover_image_url} onChange={(e) => set('cover_image_url', e.target.value)} placeholder="/assets/events/the-one.jpg" />
-            </FormField>
+            <div className="md:col-span-2">
+              <FormField label="Cover Image" hint="Upload a new cover image, paste a URL, or reset to default">
+                <div className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center p-3 rounded-xl bg-white/5 border border-white/10">
+                    <div className="w-36 h-24 rounded-lg overflow-hidden bg-[#040812] border border-white/10 flex-shrink-0 flex items-center justify-center">
+                      {form.cover_image_url.trim() ? (
+                        <img
+                          src={getAssetUrl(form.cover_image_url, '')}
+                          alt={form.title || 'Event cover preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <ImageIcon className="w-6 h-6 text-slate-600" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0 w-full space-y-2.5">
+                      <input
+                        className={inputCls}
+                        value={form.cover_image_url}
+                        onChange={(e) => set('cover_image_url', e.target.value)}
+                        placeholder="/assets/events/the-one.jpg"
+                      />
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          ref={coverInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => void handleCoverUpload(e)}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => coverInputRef.current?.click()}
+                          disabled={uploadingCover}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#D7B65A]/15 text-[#D7B65A] border border-[#D7B65A]/30 hover:bg-[#D7B65A]/25 transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {uploadingCover ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          <span>{uploadingCover ? 'Uploading…' : 'Upload New Cover'}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void handleResetCover()}
+                          disabled={uploadingCover}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/5 text-slate-300 border border-white/10 hover:border-white/25 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Reset Image</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </FormField>
+            </div>
 
             <FormField label="Instagram URL">
               <input className={inputCls} value={form.instagram_url} onChange={(e) => set('instagram_url', e.target.value)} placeholder="https://www.instagram.com/…" />
@@ -491,7 +592,10 @@ export function EventForm() {
           className="rounded-2xl p-6"
           style={{ background: 'rgba(14, 27, 48, 0.8)', border: '1px solid rgba(255,255,255,0.07)' }}
         >
-          <EventGalleryManager eventId={savedEventId ?? id!} />
+          <EventGalleryManager
+            eventId={savedEventId ?? id!}
+            onCoverChange={(url) => set('cover_image_url', url ?? '')}
+          />
         </div>
       )}
 

@@ -28,7 +28,7 @@ export const Leadership = () => {
   const homeLeaders = selectHomeLeadership(membersList);
 
   return (
-    <Section id="leadership" className="bg-[#07111F]">
+    <Section id="leadership" className="bg-transparent">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
         <div className="space-y-2">
           <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
@@ -48,11 +48,11 @@ export const Leadership = () => {
       </div>
 
       {/* President + two Secretaries only */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {homeLeaders.map((member) => (
           <article
             key={member.id}
-            className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] flex flex-col"
+            className="lia-card flex flex-col"
           >
             <div className="aspect-[4/3] w-full overflow-hidden bg-[#040812] border-b border-[rgba(245,241,232,0.12)]">
               {member.image ? (

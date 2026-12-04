@@ -36,6 +36,30 @@ export async function getPublishedEventImages(eventId: string): Promise<EventIma
   return data ?? [];
 }
 
+/** Fetches all gallery photos grouped by event_id for public event cards and marquees. */
+export async function getAllPublishedEventImages(): Promise<Record<string, EventImage[]>> {
+  if (!supabase) return {};
+  const { data, error } = await supabase
+    .from('event_images')
+    .select('*')
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    console.error('[events] getAllPublishedEventImages error:', error.message);
+    return {};
+  }
+
+  const grouped: Record<string, EventImage[]> = {};
+  for (const row of data ?? []) {
+    if (!row.event_id) continue;
+    if (!grouped[row.event_id]) {
+      grouped[row.event_id] = [];
+    }
+    grouped[row.event_id].push(row);
+  }
+  return grouped;
+}
+
 export async function getPublishedEventBySlug(slug: string): Promise<Event | null> {
   if (!supabase) return null;
   const { data, error } = await supabase
@@ -254,16 +278,27 @@ export async function adminDeleteEventImage(id: string): Promise<void> {
   });
 }
 
-export async function adminSetCoverImage(eventId: string, imageId: string): Promise<void> {
+export async function adminSetCoverImage(eventId: string, imageId: string): Promise<string | null> {
   if (!supabase) throw new Error('Supabase not configured');
   // Unset all cover images for this event
   await supabase.from('event_images').update({ is_cover: false }).eq('event_id', eventId);
-  // Set the new cover
-  const { error } = await supabase
+  // Set the new cover and retrieve its image_url
+  const { data: coverRow, error } = await supabase
     .from('event_images')
     .update({ is_cover: true })
-    .eq('id', imageId);
+    .eq('id', imageId)
+    .select('image_url')
+    .single();
   if (error) throw new Error(error.message);
+
+  // Sync events.cover_image_url so public & admin cards reflect the cover immediately
+  const nextUrl = coverRow?.image_url ?? null;
+  await supabase
+    .from('events')
+    .update({ cover_image_url: nextUrl, updated_at: new Date().toISOString() })
+    .eq('id', eventId);
+
+  return nextUrl;
 }
 
 export async function adminReorderEventImages(

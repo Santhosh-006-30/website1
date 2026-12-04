@@ -1,39 +1,45 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { ExternalLink } from "lucide-react";
+import { useState, useEffect, useRef, type CSSProperties } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Calendar, MapPin, Clock, ExternalLink, Users, ArrowRight, X } from "lucide-react";
 import type { Event, MeetingPublic } from "../types";
-import { getPublishedEvents } from "../services/events";
+import { getPublishedEvents, getAllPublishedEventImages } from "../services/events";
 import { getNextUpcomingMeeting } from "../services/meetings";
 import {
-  formatEventDateChip,
   getNormalizedStaticEvents,
   mapDbEventToPublicEvent,
-  selectHomeEvents,
+  sortEventsForDisplay,
 } from "../lib/publicQueries";
-import { Section } from "./Section";
+import { EventPhotoStage } from "./EventPhotoStage";
 
-function formatMeetingPresence(meeting: MeetingPublic): string {
-  if (meeting.mode === "Online") return "Online";
-  if (meeting.mode === "Hybrid") {
-    return meeting.venue
-      ? `In person at ${meeting.venue} · Online`
-      : "In person & Online";
-  }
-  return meeting.venue ? `In person at ${meeting.venue}` : "In person";
-}
+const ROLE_LABELS: Record<string, string> = {
+  ORGANIZER: "Organizer",
+  CO_ORGANIZER: "Joint Event",
+  PARTICIPANT: "Participant",
+  REPRESENTATIVE: "District Rep",
+};
 
 export const Events = () => {
+  const navigate = useNavigate();
   const [eventsList, setEventsList] = useState<Event[]>(() =>
     getNormalizedStaticEvents()
   );
   const [nextMeeting, setNextMeeting] = useState<MeetingPublic | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const [touchedKey, setTouchedKey] = useState<string | null>(null);
+  const lastPointerTypeRef = useRef<string>("mouse");
+  const viewportRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let isMounted = true;
-    getPublishedEvents()
-      .then((data) => {
+    Promise.all([
+      getPublishedEvents(),
+      getAllPublishedEventImages().catch(() => ({} as Record<string, any[]>)),
+    ])
+      .then(([data, imagesByEvent]) => {
         if (isMounted && data && data.length > 0) {
-          setEventsList(data.map(mapDbEventToPublicEvent));
+          setEventsList(
+            data.map((ev) => mapDbEventToPublicEvent(ev, imagesByEvent[ev.id]))
+          );
         }
       })
       .catch((err) => {
@@ -51,151 +57,312 @@ export const Events = () => {
     };
   }, []);
 
-  const homeEvents = selectHomeEvents(eventsList);
-  const leadEvent = homeEvents[0];
-  const secondaryEvents = homeEvents.slice(1, 3);
+  // Dismiss touched card details when tapping outside the events marquee
+  useEffect(() => {
+    if (!touchedKey) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (viewportRef.current && !viewportRef.current.contains(e.target as Node)) {
+        setTouchedKey(null);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [touchedKey]);
 
-  return (
-    <Section id="events" className="bg-[#07111F]">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-        <div className="space-y-2">
-          <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-            Events
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
-            What the club is <em className="italic font-normal">doing</em>
-          </h2>
-        </div>
+  const orderedEvents = sortEventsForDisplay(eventsList);
+  const loopEvents =
+    orderedEvents.length > 1 && orderedEvents.length < 4
+      ? Array.from({ length: Math.ceil(4 / orderedEvents.length) }).flatMap(
+          () => orderedEvents
+        )
+      : orderedEvents;
+  const marqueeDurationSec = Math.max(24, loopEvents.length * 5.5);
+  const isPaused = Boolean(hoveredKey || touchedKey);
 
-        <Link
-          to="/events"
-          className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] transition-colors shrink-0"
-        >
-          View all events →
-        </Link>
-      </div>
+  const renderEventCard = (ev: Event, cardKey: string, isDuplicateGroup: boolean) => {
+    const isActive = touchedKey === cardKey || hoveredKey === cardKey;
+    const detailText = ev.description || ev.shortDescription;
 
-      {/* Latest 3 events: large gold date chip, hard-cropped photo, one title, one line of text */}
-      {leadEvent && (
-        <div className="space-y-6">
-          <Link
-            to={`/events/${leadEvent.slug}`}
-            className="group grid grid-cols-1 lg:grid-cols-12 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors"
-          >
-            <div className="lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[320px] bg-[#040812] overflow-hidden border-b lg:border-b-0 lg:border-r border-[rgba(245,241,232,0.12)]">
-              <img
-                src={leadEvent.image || "/assets/events/the-one.jpg"}
-                alt={leadEvent.title}
-                loading="eager"
-                decoding="async"
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  if (!target.src.includes("/assets/events/the-one.jpg")) {
-                    target.src = "/assets/events/the-one.jpg";
-                  }
-                }}
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
+    const handleCardClick = () => {
+      // On touch screens, first tap reveals the hover/details card; second tap opens the full page.
+      if (lastPointerTypeRef.current === "touch" && touchedKey !== cardKey) {
+        setTouchedKey(cardKey);
+        return;
+      }
+      navigate(`/events/${ev.slug}`);
+    };
 
-            <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <span className="inline-block px-3.5 py-1.5 bg-[#C9A961] text-[#07111F] font-nav text-sm font-semibold uppercase tracking-[0.12em]">
-                  {formatEventDateChip(leadEvent.date, leadEvent.displayDate)}
-                </span>
+    return (
+      <article
+        onPointerDown={(e) => {
+          lastPointerTypeRef.current = e.pointerType || "mouse";
+        }}
+        onMouseEnter={() => {
+          if (lastPointerTypeRef.current !== "touch") {
+            setHoveredKey(cardKey);
+          }
+        }}
+        onMouseLeave={() => {
+          setHoveredKey((prev) => (prev === cardKey ? null : prev));
+        }}
+        onClick={handleCardClick}
+        className={`relative w-[82vw] sm:w-[360px] lg:w-[410px] shrink-0 group lia-card-interactive flex flex-col justify-between cursor-pointer overflow-hidden transition-all duration-300 ${
+          isActive
+            ? "-translate-y-2 scale-[1.02] z-20 border-[#E4C77B] shadow-[0_22px_52px_-12px_rgba(2,8,20,0.92),0_0_0_1px_rgba(228,199,123,0.45)]"
+            : "hover:-translate-y-2 hover:scale-[1.02] hover:z-20"
+        }`}
+      >
+        <div>
+          <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)] relative">
+            <EventPhotoStage
+              photos={ev.images ?? (ev.image ? [{ url: ev.image }] : [])}
+              title={ev.title}
+              variant="card"
+            />
+          </div>
 
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
-                  {leadEvent.title}
-                </h3>
-
-                <p className="text-base text-[#8E9DAE] leading-relaxed line-clamp-1">
-                  {leadEvent.shortDescription || leadEvent.subtitle || leadEvent.description}
-                </p>
-              </div>
-
-              <span className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] group-hover:text-[#A88842]">
-                Event details →
+          <div className="p-6 space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-block px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                {ev.displayDate || ev.date}
+              </span>
+              <span className="font-nav text-[11px] uppercase tracking-[0.12em] text-[#8E9DAE]">
+                {ev.category}
               </span>
             </div>
-          </Link>
 
-          {secondaryEvents.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {secondaryEvents.map((ev) => (
-                <Link
-                  key={ev.id}
-                  to={`/events/${ev.slug}`}
-                  className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col"
-                >
-                  <div className="aspect-[16/9] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
-                    <img
-                      src={ev.image || "/assets/events/the-one.jpg"}
-                      alt={ev.title}
-                      loading="eager"
-                      decoding="async"
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        if (!target.src.includes("/assets/events/the-one.jpg")) {
-                          target.src = "/assets/events/the-one.jpg";
-                        }
-                      }}
-                      className="w-full h-full object-cover object-center"
-                    />
-                  </div>
+            <h3 className="font-display text-xl font-semibold text-[#F5F1E8] group-hover:text-[#E4C77B] transition-colors leading-snug line-clamp-2">
+              {ev.title}
+            </h3>
 
-                  <div className="p-6 space-y-3">
-                    <span className="inline-block px-3 py-1 bg-[#C9A961] text-[#07111F] font-nav text-xs font-semibold uppercase tracking-[0.12em]">
-                      {formatEventDateChip(ev.date, ev.displayDate)}
-                    </span>
+            {ev.subtitle && (
+              <p className="text-xs text-[#E4C77B]/85 line-clamp-1">{ev.subtitle}</p>
+            )}
 
-                    <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
-                      {ev.title}
-                    </h3>
-
-                    <p className="text-base text-[#8E9DAE] leading-relaxed line-clamp-1">
-                      {ev.shortDescription || ev.subtitle || ev.description}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+            <p className="text-sm text-[#8E9DAE] leading-relaxed line-clamp-3">
+              {ev.shortDescription || ev.description}
+            </p>
+          </div>
         </div>
-      )}
 
-      {/* Live Next Meeting Strip */}
-      <div className="mt-8 bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {nextMeeting ? (
-          <>
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="px-3 py-1 bg-[#C9A961] text-[#07111F] font-nav text-xs font-semibold uppercase tracking-[0.12em]">
-                  Next meeting · {formatEventDateChip(nextMeeting.date)}
+        <div className="px-6 py-4 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between text-xs text-[#8E9DAE]">
+          <span className="flex items-center gap-1.5 truncate">
+            <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+            <span className="truncate">{ev.location || "Coimbatore"}</span>
+          </span>
+          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] shrink-0">
+            Hover / tap details →
+          </span>
+        </div>
+
+        {/* Rich Hover & Touch Event Details Panel */}
+        <div
+          className={`absolute inset-0 z-30 flex flex-col justify-between p-5 sm:p-6 bg-gradient-to-b from-[#0C1D3A]/98 via-[#081326]/98 to-[#050C18]/98 backdrop-blur-md transition-all duration-300 ${
+            isActive
+              ? "opacity-100 translate-y-0 pointer-events-auto"
+              : "opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto"
+          }`}
+        >
+          <div className="space-y-3 overflow-y-auto pr-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[10px] font-semibold uppercase tracking-[0.1em]">
+                  {ev.displayDate || ev.date}
                 </span>
-                {(nextMeeting.startTime || nextMeeting.endTime) && (
-                  <span className="font-nav text-xs uppercase tracking-[0.1em] text-[#F5F1E8]">
-                    {[nextMeeting.startTime, nextMeeting.endTime].filter(Boolean).join(" – ")}
+                <span className="px-2 py-0.5 border border-[rgba(228,199,123,0.4)] font-nav text-[10px] uppercase tracking-[0.1em] text-[#E4C77B]">
+                  {ROLE_LABELS[ev.liaRole] || ev.category}
+                </span>
+              </div>
+
+              {touchedKey === cardKey && (
+                <button
+                  type="button"
+                  aria-label="Close event preview"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setTouchedKey(null);
+                  }}
+                  className="p-1 text-[#8E9DAE] hover:text-[#F5F1E8] border border-[rgba(245,241,232,0.16)] bg-[#0A1830] cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div>
+              <h3 className="font-display text-xl font-semibold text-[#F5F1E8] leading-snug">
+                {ev.title}
+              </h3>
+              {ev.subtitle && (
+                <p className="text-xs text-[#E4C77B] mt-0.5">{ev.subtitle}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-1.5 text-xs text-[#F5F1E8]/85 pt-1 border-t border-[rgba(245,241,232,0.12)]">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                <span className="truncate">{ev.location || "Coimbatore"}</span>
+              </div>
+              {(ev.startTime || ev.endTime) && (
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                  <span>{[ev.startTime, ev.endTime].filter(Boolean).join(" – ")}</span>
+                </div>
+              )}
+              {ev.organizer && (
+                <div className="flex items-center gap-2">
+                  <Users className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                  <span className="truncate">{ev.organizer}</span>
+                </div>
+              )}
+            </div>
+
+            <p className="text-xs sm:text-sm text-[#F5F1E8]/90 leading-relaxed line-clamp-5">
+              {detailText}
+            </p>
+
+            {ev.tags && ev.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {ev.tags.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-0.5 bg-[#152A4A]/90 border border-[rgba(245,241,232,0.12)] font-nav text-[10px] uppercase tracking-wider text-[#C9A961]"
+                  >
+                    {tag}
                   </span>
-                )}
-                <span className="font-nav text-xs uppercase tracking-[0.1em] text-[#8E9DAE]">
-                  {formatMeetingPresence(nextMeeting)}
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-3 mt-3 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between gap-2 shrink-0">
+            <span className="font-nav text-[10px] uppercase tracking-[0.1em] text-[#8E9DAE]">
+              {ev.images && ev.images.length > 1
+                ? `${ev.images.length} photos · ${ev.category}`
+                : ev.category}
+            </span>
+            <Link
+              to={`/events/${ev.slug}`}
+              tabIndex={isDuplicateGroup ? -1 : undefined}
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 lia-btn-solid text-[11px] shrink-0"
+            >
+              <span>Full Event Details</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <section id="events" className="py-16 md:py-24 scroll-mt-24 relative bg-transparent">
+      <div className="site-container">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="space-y-2">
+            <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+              Events
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
+              What the club is <em className="italic font-normal">doing</em>
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-5 shrink-0">
+            {orderedEvents.length > 1 && (
+              <span className="hidden sm:inline font-nav text-[11px] uppercase tracking-[0.12em] text-[#8E9DAE]">
+                {orderedEvents.length} events · Hover or tap for details
+              </span>
+            )}
+            <Link
+              to="/events"
+              className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] transition-colors shrink-0"
+            >
+              View all events →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Continuous Right-to-Left Loop Across All Events */}
+      {orderedEvents.length === 1 ? (
+        <div ref={viewportRef} className="site-container py-4">
+          {renderEventCard(orderedEvents[0], `single-${orderedEvents[0].id}`, false)}
+        </div>
+      ) : orderedEvents.length > 1 ? (
+        <div
+          ref={viewportRef}
+          className={`lia-marquee-viewport py-5 ${isPaused ? "lia-marquee-paused" : ""}`}
+          style={{ "--marquee-duration": `${marqueeDurationSec}s` } as CSSProperties}
+        >
+          <div className="lia-marquee-track">
+            {[0, 1].map((groupIdx) => (
+              <div
+                key={groupIdx}
+                aria-hidden={groupIdx === 1}
+                className="flex items-stretch gap-6 pr-6 shrink-0"
+              >
+                {loopEvents.map((ev, idx) => {
+                  const key = `${groupIdx}-${idx}-${ev.id}`;
+                  return (
+                    <div key={key} className="flex">
+                      {renderEventCard(ev, key, groupIdx === 1)}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* Next Meeting Strip — hidden if none */}
+      {nextMeeting && (
+        <div className="site-container">
+          <div className="mt-6 lia-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
+                  Next meeting
+                </span>
+                <span className="font-nav text-xs uppercase tracking-[0.12em] text-[#C9A961]">
+                  {nextMeeting.type} · {nextMeeting.mode}
                 </span>
               </div>
               <h3 className="font-display text-xl font-semibold text-[#F5F1E8]">
                 {nextMeeting.title}
               </h3>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#8E9DAE]">
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#C9A961]" />
+                  {nextMeeting.date}
+                </span>
+                {(nextMeeting.startTime || nextMeeting.endTime) && (
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#C9A961]" />
+                    {[nextMeeting.startTime, nextMeeting.endTime].filter(Boolean).join(" – ")}
+                  </span>
+                )}
+                {nextMeeting.venue && (
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#C9A961]" />
+                    {nextMeeting.venue}
+                  </span>
+                )}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 shrink-0">
+            <div className="flex items-center gap-4 shrink-0">
               {nextMeeting.meetingLink &&
                 (nextMeeting.mode === "Online" || nextMeeting.mode === "Hybrid") && (
                   <a
                     href={nextMeeting.meetingLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="lia-btn-outline inline-flex items-center gap-2 px-4 py-2 text-xs"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#C9A961] text-[#C9A961] hover:bg-[#C9A961] hover:text-[#07111F] font-nav text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
                   >
-                    <span>Join meeting</span>
+                    <span>Join link</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
@@ -206,26 +373,9 @@ export const Events = () => {
                 All meetings →
               </Link>
             </div>
-          </>
-        ) : (
-          <>
-            <div className="space-y-1">
-              <p className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
-                Next meeting
-              </p>
-              <p className="text-base text-[#F5F1E8]">
-                Upcoming club meeting dates and venue details are published by the Club Board.
-              </p>
-            </div>
-            <Link
-              to="/events?tab=meetings"
-              className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842] transition-colors shrink-0"
-            >
-              Meetings schedule →
-            </Link>
-          </>
-        )}
-      </div>
-    </Section>
+          </div>
+        </div>
+      )}
+    </section>
   );
 };

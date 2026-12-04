@@ -2,140 +2,140 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Homepage -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/</loc>
+    <loc>https://lia-website-nu.vercel.app/</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <!-- Careers & Opportunities Hub -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/careers</loc>
+    <loc>https://lia-website-nu.vercel.app/careers</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- About Hub (merged About + Impact) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/about</loc>
+    <loc>https://lia-website-nu.vercel.app/about</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Flagships Hub -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/flagships</loc>
+    <loc>https://lia-website-nu.vercel.app/flagships</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Contact -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/contact</loc>
+    <loc>https://lia-website-nu.vercel.app/contact</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <!-- Join -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/join</loc>
+    <loc>https://lia-website-nu.vercel.app/join</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Team & Leadership Hub -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/team</loc>
+    <loc>https://lia-website-nu.vercel.app/team</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Events & Initiatives Hub -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events</loc>
+    <loc>https://lia-website-nu.vercel.app/events</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Event Detail: THE ONE (13th Installation 2026–27) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/the-one-13th-installation</loc>
+    <loc>https://lia-website-nu.vercel.app/events/the-one-13th-installation</loc>
     <lastmod>2026-07-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>
   <!-- Event Detail: TAKEOFF (DRR Installation 2026–27) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/takeoff-drr-installation</loc>
+    <loc>https://lia-website-nu.vercel.app/events/takeoff-drr-installation</loc>
     <lastmod>2026-07-12</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <!-- Event Detail: FLIGHT PATH (Presidents & Secretaries Seminar) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/flight-path-presidents-secretaries-seminar</loc>
+    <loc>https://lia-website-nu.vercel.app/events/flight-path-presidents-secretaries-seminar</loc>
     <lastmod>2026-06-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <!-- Event Detail: 5-A-Side Kids Football Tournament -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/kids-5-a-side-football-tournament</loc>
+    <loc>https://lia-website-nu.vercel.app/events/kids-5-a-side-football-tournament</loc>
     <lastmod>2026-06-21</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <!-- Event Detail: DHEEMA (World Hepatitis Day 2026) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/dheema-hepatitis-awareness</loc>
+    <loc>https://lia-website-nu.vercel.app/events/dheema-hepatitis-awareness</loc>
     <lastmod>2026-07-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <!-- Event Detail: MIND MATTERS (Mental Health 2025) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/mind-matters-mental-health</loc>
+    <loc>https://lia-website-nu.vercel.app/events/mind-matters-mental-health</loc>
     <lastmod>2025-08-12</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <!-- Event Detail: NALAYA VIDIYAL 2.0 (Youth Football 2025) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/nalaya-vidiyal-youth-sports</loc>
+    <loc>https://lia-website-nu.vercel.app/events/nalaya-vidiyal-youth-sports</loc>
     <lastmod>2025-08-15</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <!-- Event Detail: LAYOUT (Editorial & Design Workshop 2025) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/layout-editorial-workshop</loc>
+    <loc>https://lia-website-nu.vercel.app/events/layout-editorial-workshop</loc>
     <lastmod>2025-09-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <!-- Event Detail: FUSION (Leadership & Team Dynamics 2025) -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/events/fusion-where-chaos-meets-coordination</loc>
+    <loc>https://lia-website-nu.vercel.app/events/fusion-where-chaos-meets-coordination</loc>
     <lastmod>2025-10-15</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <!-- Signature Projects Hub -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/projects</loc>
+    <loc>https://lia-website-nu.vercel.app/projects</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <!-- Community Gallery Archive -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/gallery</loc>
+    <loc>https://lia-website-nu.vercel.app/gallery</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <!-- Stories & News Publications -->
   <url>
-    <loc>https://lia-website-2026.vercel.app/posts</loc>
+    <loc>https://lia-website-nu.vercel.app/posts</loc>
     <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

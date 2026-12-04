@@ -116,7 +116,7 @@ export const PostDetailPage: React.FC = () => {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-slate-100 flex flex-col selection:bg-[#D7B65A]/30 selection:text-[#E8D89A]">
+    <div className="min-h-screen lia-page text-slate-100 flex flex-col selection:bg-[#D7B65A]/30 selection:text-[#E8D89A]">
       <SEO
         title={post ? post.title : 'Article Details'}
         description={
@@ -132,7 +132,7 @@ export const PostDetailPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="site-container">
           {/* Breadcrumb & Navigation */}
           <div className="flex items-center justify-between gap-4 mb-8">
             <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-xs text-slate-400">

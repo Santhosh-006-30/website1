@@ -115,7 +115,7 @@ export const TeamPage: React.FC = () => {
           setSelectedMember(member);
         }
       }}
-      className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col justify-between cursor-pointer"
+      className="group lia-card-interactive flex flex-col justify-between cursor-pointer"
     >
       <div>
         <div className="aspect-[4/3] w-full overflow-hidden bg-[#040812] border-b border-[rgba(245,241,232,0.12)]">
@@ -170,7 +170,7 @@ export const TeamPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <SEO
         title="Team LIA 2026–27 | Rotaract Club of Lead India Ahead"
         description="Meet the Executive Council and General Board leading the Rotaract Club of Lead India Ahead for Rotary Year 2026–27."
@@ -182,7 +182,7 @@ export const TeamPage: React.FC = () => {
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
         {/* Header */}
         <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
-          <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="site-container flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-4">
               <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
                 Board of Directors · Rotary Year 2026–27
@@ -190,7 +190,7 @@ export const TeamPage: React.FC = () => {
               <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8] leading-tight">
                 Team LIA <em className="italic font-normal">directory</em>
               </h1>
-              <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+              <p className="text-base text-[#8E9DAE] leading-relaxed">
                 Executive Council and General Board leading club service, community initiatives, and
                 district fellowship in Coimbatore.
               </p>
@@ -212,7 +212,7 @@ export const TeamPage: React.FC = () => {
 
         {/* Executive Council */}
         <section id="executive" className="scroll-mt-28 py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
-          <div className="max-w-[1200px] mx-auto px-6">
+          <div className="site-container">
             <div className="flex items-baseline justify-between mb-8">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F1E8]">
                 Executive Council
@@ -223,7 +223,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             {executiveCouncil.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-6">
                 {executiveCouncil.map(renderMemberCard)}
               </div>
             ) : (
@@ -234,7 +234,7 @@ export const TeamPage: React.FC = () => {
 
         {/* General Board */}
         <section id="general" className="scroll-mt-28 py-12 md:py-16">
-          <div className="max-w-[1200px] mx-auto px-6">
+          <div className="site-container">
             <div className="flex items-baseline justify-between mb-8">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F1E8]">
                 General Board
@@ -245,7 +245,7 @@ export const TeamPage: React.FC = () => {
             </div>
 
             {generalBoard.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5 gap-6">
                 {generalBoard.map(renderMemberCard)}
               </div>
             ) : (

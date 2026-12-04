@@ -67,7 +67,7 @@ export const PostsPage: React.FC = () => {
     : filteredPosts;
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-slate-100 flex flex-col selection:bg-[#D7B65A]/30 selection:text-[#E8D89A]">
+    <div className="min-h-screen lia-page text-slate-100 flex flex-col selection:bg-[#D7B65A]/30 selection:text-[#E8D89A]">
       <SEO
         title="News & Stories"
         description="Latest news, official updates, and stories from the Rotaract Club of Lead India Ahead — MAAYON 2026–27."
@@ -77,7 +77,7 @@ export const PostsPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="site-container">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex items-center space-x-2 text-xs text-slate-400 mb-8">
             <Link to="/" className="hover:text-[#D7B65A] transition-colors">
@@ -97,7 +97,7 @@ export const PostsPage: React.FC = () => {
               <h1 className="font-heading font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight">
                 STORIES & <span className="gold-gradient-text">UPDATES</span>
               </h1>
-              <p className="text-slate-400 text-sm sm:text-base max-w-2xl mt-3 leading-relaxed">
+              <p className="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
                 Official announcements, event reports, club achievements, and service highlights from Rotaract Club of Lead India Ahead.
               </p>
             </div>
@@ -248,7 +248,7 @@ export const PostsPage: React.FC = () => {
           {/* Regular Posts Grid */}
           {!loading && (
             <AnimatePresence>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                 {regularPosts.map((post, idx) => {
                   const readTime = calculateReadingTime(post.content || '');
                   return (

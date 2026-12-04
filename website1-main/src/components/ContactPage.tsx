@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { CLUB_INFO } from "../data/club";
+import { submitContactMessage } from "../services/submissions";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { SEO } from "./SEO";
@@ -14,19 +15,37 @@ export const ContactPage: React.FC = () => {
     message: "",
   });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    setSending(true);
+    setSendError("");
+    try {
+      await submitContactMessage({
+        full_name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      });
+      setSent(true);
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (err) {
+      setSendError(
+        err instanceof Error ? err.message : "Could not send message right now. Please try again."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <SEO
         title="Contact Us | Rotaract Club of Lead India Ahead"
         description="Get in touch with the Rotaract Club of Lead India Ahead for collaborative projects, district partnerships, institutional memberships, or community initiatives."
@@ -37,14 +56,14 @@ export const ContactPage: React.FC = () => {
 
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
         <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
-          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+          <div className="site-container space-y-4">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
               Contact
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
               Get in <em className="italic font-normal">touch</em>
             </h1>
-            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+            <p className="text-base text-[#8E9DAE] leading-relaxed">
               For collaborative projects, district partnerships, institutional memberships, or
               community initiatives.
             </p>
@@ -52,10 +71,10 @@ export const ContactPage: React.FC = () => {
         </section>
 
         <section className="py-12 md:py-16">
-          <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Left: Contact Details */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] p-6 space-y-2">
+              <div className="lia-card p-6 space-y-2">
                 <div className="flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
                   <Phone className="w-4 h-4" />
                   <span>Official Secretariat Lines</span>
@@ -73,7 +92,7 @@ export const ContactPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] p-6 space-y-2">
+              <div className="lia-card p-6 space-y-2">
                 <div className="flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
                   <Mail className="w-4 h-4" />
                   <span>Email</span>
@@ -86,7 +105,7 @@ export const ContactPage: React.FC = () => {
                 </a>
               </div>
 
-              <div className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] p-6 space-y-2">
+              <div className="lia-card p-6 space-y-2">
                 <div className="flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
                   <MapPin className="w-4 h-4" />
                   <span>Location</span>
@@ -97,7 +116,7 @@ export const ContactPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-[#152A4A] border border-[rgba(245,241,232,0.12)] p-6 space-y-3">
+              <div className="lia-card p-6 space-y-3">
                 <p className="font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
                   Social Channels
                 </p>
@@ -124,7 +143,7 @@ export const ContactPage: React.FC = () => {
 
             {/* Right: Message Form */}
             <div className="lg:col-span-7">
-              <div className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)] p-6 sm:p-10">
+              <div className="lia-card p-6 sm:p-10">
                 <h2 className="font-display text-2xl font-semibold text-[#F5F1E8] mb-2">
                   Send a message
                 </h2>
@@ -227,12 +246,19 @@ export const ContactPage: React.FC = () => {
                       />
                     </div>
 
+                    {sendError && (
+                      <p className="text-sm text-red-300 bg-red-500/10 border border-red-500/25 px-4 py-3">
+                        {sendError}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      className="lia-btn-solid w-full py-3.5 text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      disabled={sending}
+                      className="lia-btn-solid w-full py-3.5 text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-4 h-4" />
-                      <span>Send Message</span>
+                      <span>{sending ? "Sending Message..." : "Send Message"}</span>
                     </button>
                   </form>
                 )}

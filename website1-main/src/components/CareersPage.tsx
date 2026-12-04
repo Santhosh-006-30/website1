@@ -102,7 +102,7 @@ export const CareersPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       {/* Careers Hub SEO */}
       <SEO
         title="Careers & Opportunities"
@@ -115,7 +115,7 @@ export const CareersPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="site-container space-y-12">
           {/* Breadcrumb & Home Link */}
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <Link
@@ -131,7 +131,7 @@ export const CareersPage: React.FC = () => {
 
           {/* Page Hero Header */}
           <div className="p-8 sm:p-10 border border-[rgba(245,241,232,0.12)] bg-[#0E1F38]">
-            <div className="max-w-3xl space-y-4">
+            <div className="space-y-4">
               <div className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
                 Youth Empowerment &amp; Professional Growth
               </div>
@@ -225,7 +225,7 @@ export const CareersPage: React.FC = () => {
 
           {/* Loading & Grid Display */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
               {[1, 2, 3, 4, 5, 6].map((idx) => (
                 <div
                   key={idx}
@@ -258,7 +258,7 @@ export const CareersPage: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
               <AnimatePresence>
                 {filteredCareers.map((career) => (
                   <motion.div

@@ -5,6 +5,7 @@ import { About } from "./components/About";
 import { Leadership } from "./components/Leadership";
 import { ActionBand } from "./components/ActionBand";
 import { Events } from "./components/Events";
+import { JoinSection } from "./components/JoinSection";
 import { Footer } from "./components/Footer";
 import { SEO } from "./components/SEO";
 import { CommandPalette } from "./components/CommandPalette";
@@ -59,7 +60,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#C9A961] focus:text-[#07111F] focus:font-bold"
@@ -84,6 +85,7 @@ export function App() {
         <Leadership />
         <ActionBand />
         <Events />
+        <JoinSection variant="home" />
       </main>
 
       <Footer />

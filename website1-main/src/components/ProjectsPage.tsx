@@ -123,7 +123,7 @@ export const ProjectsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <SEO
         title="Projects & Initiatives | Rotaract Club of Lead India Ahead"
         description="Service projects with measurable outcomes led by the Rotaract Club of Lead India Ahead."
@@ -136,14 +136,14 @@ export const ProjectsPage: React.FC = () => {
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
         {/* Header */}
         <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
-          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+          <div className="site-container space-y-4">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
               Service Projects
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
               Projects &amp; <em className="italic font-normal">impact</em>
             </h1>
-            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+            <p className="text-base text-[#8E9DAE] leading-relaxed">
               Community service, public health education, mental wellness advocacy, and youth sports
               initiatives with measurable outcomes.
             </p>
@@ -153,13 +153,13 @@ export const ProjectsPage: React.FC = () => {
         {/* Featured Project */}
         {featuredProject && selectedCategory === "ALL" && (
           <section className="py-12 border-b border-[rgba(245,241,232,0.12)]">
-            <div className="max-w-[1200px] mx-auto px-6">
+            <div className="site-container">
               <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961] mb-4">
                 Featured Project
               </p>
               <Link
                 to={`/projects/${featuredProject.slug}`}
-                className="group grid grid-cols-1 lg:grid-cols-12 bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors"
+                className="group grid grid-cols-1 lg:grid-cols-12 lia-card-interactive"
               >
                 <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto bg-[#040812] overflow-hidden">
                   <img
@@ -187,15 +187,18 @@ export const ProjectsPage: React.FC = () => {
                   </div>
 
                   {featuredProject.impactMetrics && featuredProject.impactMetrics.length > 0 && (
-                    <p className="pt-4 border-t border-[rgba(245,241,232,0.12)] text-base text-[#F5F1E8]">
-                      {featuredProject.impactMetrics.map((m, idx) => (
-                        <span key={m.label}>
-                          {idx > 0 && <span className="text-[#8E9DAE] mx-2">·</span>}
-                          <strong className="font-semibold text-[#C9A961]">{m.value}</strong>{" "}
-                          <span className="text-[#8E9DAE]">{m.label}</span>
-                        </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[rgba(245,241,232,0.12)]">
+                      {featuredProject.impactMetrics.map((m) => (
+                        <div key={m.label}>
+                          <div className="font-display text-lg font-semibold text-[#C9A961]">
+                            {m.value}
+                          </div>
+                          <div className="font-nav text-[10px] uppercase tracking-[0.08em] text-[#8E9DAE]">
+                            {m.label}
+                          </div>
+                        </div>
                       ))}
-                    </p>
+                    </div>
                   )}
                 </div>
               </Link>
@@ -205,7 +208,7 @@ export const ProjectsPage: React.FC = () => {
 
         {/* Filter & Project Grid */}
         <section className="py-12 md:py-16">
-          <div className="max-w-[1200px] mx-auto px-6 space-y-8">
+          <div className="site-container space-y-8">
             <div className="flex flex-wrap items-center gap-2">
               {categories.map((cat) => {
                 const active = selectedCategory === cat.value;
@@ -226,12 +229,12 @@ export const ProjectsPage: React.FC = () => {
               })}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredProjects.map((proj) => (
                 <Link
                   key={proj.id}
                   to={`/projects/${proj.slug}`}
-                  className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors flex flex-col justify-between"
+                  className="group lia-card-interactive flex flex-col justify-between"
                 >
                   <div>
                     <div className="aspect-[16/9] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">

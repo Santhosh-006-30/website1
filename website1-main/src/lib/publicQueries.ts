@@ -2,6 +2,49 @@ import { EVENTS } from "../data/events";
 import { TEAM_MEMBERS } from "../data/team";
 import { getAssetUrl } from "../config/site";
 import type { Event, TeamMember } from "../types";
+import type { EventImage } from "../types/supabase";
+
+export type EventPhoto = {
+  url: string;
+  caption?: string | null;
+};
+
+/** Combines an event's cover image and gallery images into a deduplicated ordered list. */
+export function buildEventPhotos(
+  coverUrl?: string | null,
+  galleryRows?: EventImage[]
+): EventPhoto[] {
+  const photos: EventPhoto[] = [];
+  const seen = new Set<string>();
+
+  const normalizeKey = (url: string) => url.trim().split("?")[0];
+
+  const captionByUrl = new Map<string, string | null>();
+  for (const row of galleryRows ?? []) {
+    if (!row.image_url?.trim()) continue;
+    const resolved = getAssetUrl(row.image_url);
+    captionByUrl.set(normalizeKey(resolved), row.caption ?? null);
+  }
+
+  const pushPhoto = (rawUrl?: string | null, caption?: string | null) => {
+    if (!rawUrl || !rawUrl.trim()) return;
+    const resolved = getAssetUrl(rawUrl);
+    const key = normalizeKey(resolved);
+    if (seen.has(key)) return;
+    seen.add(key);
+    photos.push({
+      url: resolved,
+      caption: caption ?? captionByUrl.get(key) ?? null,
+    });
+  };
+
+  pushPhoto(coverUrl);
+  for (const row of galleryRows ?? []) {
+    pushPhoto(row.image_url, row.caption);
+  }
+
+  return photos;
+}
 
 function normalizeName(s?: string): string {
   return (s || "")
@@ -32,7 +75,10 @@ export function resolveEventStatus(
   return "past";
 }
 
-export function mapDbEventToPublicEvent(dbEvent: any): Event {
+export function mapDbEventToPublicEvent(
+  dbEvent: any,
+  galleryRows?: EventImage[]
+): Event {
   const staticMatch = EVENTS.find(
     (e) => e.id === dbEvent.id || e.slug === dbEvent.slug
   );
@@ -42,6 +88,7 @@ export function mapDbEventToPublicEvent(dbEvent: any): Event {
       ? dbEvent.cover_image_url
       : null;
   const staticImage = staticMatch?.image ?? "/assets/events/the-one.jpg";
+  const resolvedCover = getAssetUrl(dbImage ?? staticImage);
   const resolvedDate = dbEvent.event_date ?? staticMatch?.date ?? undefined;
   const resolvedEventStatus = resolveEventStatus(
     dbEvent.event_status,
@@ -78,7 +125,8 @@ export function mapDbEventToPublicEvent(dbEvent: any): Event {
       dbEvent.description ??
       staticMatch?.shortDescription ??
       "",
-    image: getAssetUrl(dbImage ?? staticImage),
+    image: resolvedCover,
+    images: buildEventPhotos(resolvedCover, galleryRows),
     featured:
       dbEvent.featured !== null && dbEvent.featured !== undefined
         ? Boolean(dbEvent.featured)
@@ -117,11 +165,8 @@ export function getNormalizedStaticEvents(): Event[] {
   }));
 }
 
-/**
- * Home -> Events: upcoming events soonest first, then most recent past, 3 in total;
- * an event with featured_on_home takes the large card (index 0).
- */
-export function selectHomeEvents(events: Event[]): Event[] {
+/** Orders all events for display: upcoming soonest first, then recent past, with featured lead first. */
+export function sortEventsForDisplay(events: Event[]): Event[] {
   const withStatus = events.map((ev) => ({
     ...ev,
     eventStatus: ev.eventStatus ?? resolveEventStatus(null, ev.date, ev.status),
@@ -144,7 +189,14 @@ export function selectHomeEvents(events: Event[]): Event[] {
     combined.unshift(lead);
   }
 
-  return combined.slice(0, 3);
+  return combined;
+}
+
+/**
+ * Home -> Events fallback slice of up to 3 featured events.
+ */
+export function selectHomeEvents(events: Event[]): Event[] {
+  return sortEventsForDisplay(events).slice(0, 3);
 }
 
 export function mapDbTeamMemberToPublic(dbMember: any): TeamMember {
@@ -221,56 +273,4 @@ export function selectHomeLeadership(members: TeamMember[]): TeamMember[] {
     (m): m is TeamMember => Boolean(m)
   );
   return fallback.length > 0 ? fallback : members.slice(0, 3);
-}
-
-const SHORT_MONTHS = [
-  "JAN",
-  "FEB",
-  "MAR",
-  "APR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AUG",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DEC",
-] as const;
-
-/**
- * Formats an event or meeting date into a compact gold chip label (e.g. "14 DEC").
- */
-export function formatEventDateChip(
-  dateStr?: string,
-  displayDate?: string
-): string {
-  if (dateStr) {
-    const iso = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (iso) {
-      const monthIdx = Number(iso[2]) - 1;
-      const month = SHORT_MONTHS[monthIdx];
-      if (month) {
-        return `${String(Number(iso[3])).padStart(2, "0")} ${month}`;
-      }
-    }
-  }
-
-  if (displayDate) {
-    const dayMonth = displayDate
-      .trim()
-      .match(/^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})/);
-    if (dayMonth) {
-      return `${dayMonth[1].padStart(2, "0")} ${dayMonth[2]
-        .slice(0, 3)
-        .toUpperCase()}`;
-    }
-    const monthYear = displayDate.trim().match(/^([A-Za-z]{3,})\s+(\d{4})$/);
-    if (monthYear) {
-      return `${monthYear[1].slice(0, 3).toUpperCase()} ${monthYear[2]}`;
-    }
-    return displayDate.toUpperCase();
-  }
-
-  return dateStr ? dateStr.toUpperCase() : "TBA";
 }

@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import {
   adminGetEventImages, adminAddEventImage, adminDeleteEventImage,
   adminSetCoverImage, adminReorderEventImages, adminUpdateEventImage,
+  adminUpdateEvent,
 } from '../../services/events';
 import { deleteImage } from '../../services/storage';
 import { EventImageUploader } from './EventImageUploader';
@@ -16,9 +17,10 @@ import { EmptyState } from '../shared/EmptyState';
 
 interface EventGalleryManagerProps {
   eventId: string;
+  onCoverChange?: (url: string | null) => void;
 }
 
-export function EventGalleryManager({ eventId }: EventGalleryManagerProps) {
+export function EventGalleryManager({ eventId, onCoverChange }: EventGalleryManagerProps) {
   const [images, setImages] = useState<EventImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<EventImage | null>(null);
@@ -42,14 +44,19 @@ export function EventGalleryManager({ eventId }: EventGalleryManagerProps) {
 
   const handleUploaded = async (url: string, storagePath: string) => {
     try {
+      const makeCover = images.length === 0;
       const newImage = await adminAddEventImage({
         event_id: eventId,
         image_url: url,
         storage_path: storagePath,
         caption: null,
         sort_order: images.length,
-        is_cover: images.length === 0, // First image becomes cover
+        is_cover: makeCover,
       });
+      if (makeCover) {
+        await adminUpdateEvent(eventId, { cover_image_url: url });
+        onCoverChange?.(url);
+      }
       setImages((prev) => [...prev, newImage]);
       toast.success('Image uploaded successfully.');
     } catch {
@@ -59,8 +66,9 @@ export function EventGalleryManager({ eventId }: EventGalleryManagerProps) {
 
   const handleSetCover = async (image: EventImage) => {
     try {
-      await adminSetCoverImage(eventId, image.id);
+      const nextUrl = await adminSetCoverImage(eventId, image.id);
       setImages((prev) => prev.map((img) => ({ ...img, is_cover: img.id === image.id })));
+      onCoverChange?.(nextUrl ?? image.image_url);
       toast.success('Cover image updated.');
     } catch {
       toast.error('Failed to set cover image.');
@@ -75,7 +83,23 @@ export function EventGalleryManager({ eventId }: EventGalleryManagerProps) {
         await deleteImage('event-images', deleteTarget.storage_path);
       }
       await adminDeleteEventImage(deleteTarget.id);
-      setImages((prev) => prev.filter((img) => img.id !== deleteTarget.id));
+      const remaining = images.filter((img) => img.id !== deleteTarget.id);
+
+      if (deleteTarget.is_cover) {
+        if (remaining.length > 0) {
+          const nextCover = remaining[0];
+          const nextUrl = await adminSetCoverImage(eventId, nextCover.id);
+          setImages(remaining.map((img) => ({ ...img, is_cover: img.id === nextCover.id })));
+          onCoverChange?.(nextUrl ?? nextCover.image_url);
+        } else {
+          await adminUpdateEvent(eventId, { cover_image_url: null });
+          setImages([]);
+          onCoverChange?.(null);
+        }
+      } else {
+        setImages(remaining);
+      }
+
       toast.success('Image deleted.');
       setDeleteTarget(null);
     } catch {

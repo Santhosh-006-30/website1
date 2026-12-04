@@ -76,6 +76,16 @@ export interface Database {
         Insert: Omit<Meeting, 'id' | 'created_at' | 'updated_at'>;
         Update: Partial<Omit<Meeting, 'id'>>;
       };
+      join_submissions: {
+        Row: JoinSubmission;
+        Insert: Omit<JoinSubmission, 'id' | 'status' | 'created_at' | 'updated_at'> & { status?: JoinSubmissionStatus };
+        Update: Partial<Omit<JoinSubmission, 'id'>>;
+      };
+      contact_submissions: {
+        Row: ContactSubmission;
+        Insert: Omit<ContactSubmission, 'id' | 'status' | 'created_at' | 'updated_at'> & { status?: ContactSubmissionStatus };
+        Update: Partial<Omit<ContactSubmission, 'id'>>;
+      };
     };
     Functions: {
       is_admin: { Args: Record<never, never>; Returns: boolean };
@@ -385,7 +395,38 @@ export type AuditEntityType =
   | 'website_content'
   | 'session'
   | 'career'
-  | 'meeting';
+  | 'meeting'
+  | 'join_submission'
+  | 'contact_submission';
+
+export type JoinSubmissionRole = 'rotaractor' | 'volunteer' | 'partner' | 'guest';
+export type JoinSubmissionStatus = 'new' | 'reviewed' | 'accepted' | 'archived';
+export type ContactSubmissionStatus = 'new' | 'replied' | 'archived';
+
+export interface JoinSubmission {
+  id: string;
+  role_type: JoinSubmissionRole;
+  full_name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  interest_area: string;
+  motivation: string;
+  status: JoinSubmissionStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContactSubmission {
+  id: string;
+  full_name: string;
+  email: string;
+  subject: string | null;
+  message: string;
+  status: ContactSubmissionStatus;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface AuditLog {
   id: string;

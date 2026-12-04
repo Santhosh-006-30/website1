@@ -6,7 +6,7 @@ import { CLUB_INFO } from '../data/club';
  */
 export const SITE_URL = (
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
-  'https://lia-website-2026.vercel.app'
+  'https://lia-website-nu.vercel.app'
 ).replace(/\/+$/, '');
 
 export const SITE_CONFIG = {
@@ -49,7 +49,7 @@ export function getAssetUrl(imagePath?: string | null, fallback: string = '/asse
     return clean;
   }
   const normalized = clean.startsWith('/') ? clean : `/${clean}`;
-  return normalized.includes('?') ? normalized : `${normalized}?v=20261003`;
+  return normalized.includes('?') ? normalized : `${normalized}?v=20261204`;
 }
 
 /**

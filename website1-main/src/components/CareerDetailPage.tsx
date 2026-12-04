@@ -144,7 +144,7 @@ export const CareerDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-slate-100 selection:bg-[#D7B65A]/30 selection:text-[#E8D89A] flex flex-col">
+    <div className="min-h-screen lia-page text-slate-100 selection:bg-[#D7B65A]/30 selection:text-[#E8D89A] flex flex-col">
       {/* Opportunity SEO */}
       <SEO
         title={
@@ -169,7 +169,7 @@ export const CareerDetailPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow pt-28 sm:pt-36 pb-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="site-container space-y-8">
           {/* Breadcrumb Navigation */}
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <Link

@@ -134,35 +134,12 @@ const Lightbox: React.FC<LightboxProps> = ({ images, initialIndex, onClose }) =>
   );
 };
 
-function buildFallbackAlbums(photos: GalleryImage[]): AlbumWithImages[] {
-  const groups = new Map<string, GalleryImage[]>();
-  for (const photo of photos) {
-    const key = (photo.category || "CLUB ARCHIVE").trim().toUpperCase();
-    const bucket = groups.get(key) || [];
-    bucket.push(photo);
-    groups.set(key, bucket);
-  }
-  return Array.from(groups.entries()).map(([category, images]) => ({
-    id: `album-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    name: category.charAt(0) + category.slice(1).toLowerCase(),
-    slug: category.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    description: `${images.length} archived photograph${images.length === 1 ? "" : "s"} from Rotaract LIA ${category.toLowerCase()}.`,
-    cover_image_url: images[0]?.image_url ?? null,
-    event_id: null,
-    sort_order: 0,
-    published: true,
-    created_at: "",
-    updated_at: "",
-    images,
-  }));
-}
-
 export const GalleryPage = () => {
   const [albums, setAlbums] = useState<AlbumWithImages[]>([]);
   const [allPhotos, setAllPhotos] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"all" | "albums">("albums");
+  const [viewMode, setViewMode] = useState<"all" | "albums">("all");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [lightboxPhotos, setLightboxPhotos] = useState<GalleryImage[]>([]);
@@ -183,19 +160,18 @@ export const GalleryPage = () => {
           images: album.images.map(normalizeGalleryImage),
         }));
         const normalizedFlat = flatImages.map(normalizeGalleryImage);
-        const photos =
+        setAlbums(normalizedAlbums);
+        if (normalizedAlbums.length > 0) {
+          setViewMode("albums");
+        }
+        setAllPhotos(
           normalizedFlat.length > 0
             ? normalizedFlat
-            : GALLERY_ITEMS.map(staticToGalleryImage);
-        setAllPhotos(photos);
-        setAlbums(
-          normalizedAlbums.length > 0 ? normalizedAlbums : buildFallbackAlbums(photos)
+            : GALLERY_ITEMS.map(staticToGalleryImage)
         );
       } catch {
         if (mounted) {
-          const fallbackPhotos = GALLERY_ITEMS.map(staticToGalleryImage);
-          setAllPhotos(fallbackPhotos);
-          setAlbums(buildFallbackAlbums(fallbackPhotos));
+          setAllPhotos(GALLERY_ITEMS.map(staticToGalleryImage));
         }
       } finally {
         if (mounted) setLoading(false);
@@ -221,7 +197,7 @@ export const GalleryPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <SEO
         title="Gallery | Rotaract Club of Lead India Ahead"
         description="Photo archive of events, community service projects, and leadership moments of the Rotaract Club of Lead India Ahead."
@@ -232,34 +208,20 @@ export const GalleryPage = () => {
 
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
         <section className="py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]">
-          <div className="max-w-[1200px] mx-auto px-6 space-y-4">
+          <div className="site-container space-y-4">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
               Visual Archive
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-semibold text-[#F5F1E8]">
               Photo <em className="italic font-normal">gallery</em>
             </h1>
-            <p className="max-w-2xl text-base text-[#8E9DAE] leading-relaxed">
+            <p className="text-base text-[#8E9DAE] leading-relaxed">
               Moments from installations, grassroots sports championships, health drives, and
               fellowship gatherings.
             </p>
 
             {/* View Toggle */}
             <div className="pt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("albums");
-                  setSelectedAlbumId(null);
-                }}
-                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
-                  viewMode === "albums"
-                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
-                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
-                }`}
-              >
-                Albums ({albums.length})
-              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -274,12 +236,26 @@ export const GalleryPage = () => {
               >
                 All Photos ({allPhotos.length})
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewMode("albums");
+                  setSelectedAlbumId(null);
+                }}
+                className={`px-5 py-2.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] border transition-colors cursor-pointer ${
+                  viewMode === "albums"
+                    ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
+                    : "bg-[#152A4A] text-[#F5F1E8] border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]"
+                }`}
+              >
+                By Album ({albums.length})
+              </button>
             </div>
           </div>
         </section>
 
-        <section className="py-16 md:py-24">
-          <div className="max-w-[1200px] mx-auto px-6">
+        <section className="py-12 md:py-16">
+          <div className="site-container">
             {loading ? (
               <div className="py-16 text-center text-sm text-[#8E9DAE]">Loading gallery…</div>
             ) : viewMode === "albums" && !selectedAlbumId ? (
@@ -301,7 +277,7 @@ export const GalleryPage = () => {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                   {albums.map((album) => {
                     const cover =
                       album.cover_image_url ?? album.images[0]?.image_url ?? null;
@@ -309,7 +285,7 @@ export const GalleryPage = () => {
                       <article
                         key={album.id}
                         onClick={() => setSelectedAlbumId(album.id)}
-                        className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors cursor-pointer flex flex-col justify-between"
+                        className="group lia-card-interactive cursor-pointer flex flex-col justify-between"
                       >
                         <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
                           {cover ? (
@@ -366,12 +342,12 @@ export const GalleryPage = () => {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                       {album.images.map((photo, idx) => (
                         <div
                           key={photo.id}
                           onClick={() => openLightbox(album.images, idx)}
-                          className="group bg-[#152A4A] border border-[rgba(245,241,232,0.12)] hover:border-[#C9A961] transition-colors cursor-pointer"
+                          className="group lia-card-interactive cursor-pointer"
                         >
                           <div className="aspect-[16/10] bg-[#040812] overflow-hidden">
                             <img
@@ -421,7 +397,7 @@ export const GalleryPage = () => {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
                   {filteredAllPhotos.map((photo, idx) => (
                     <article
                       key={photo.id}

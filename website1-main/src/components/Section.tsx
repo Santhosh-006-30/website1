@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface SectionProps {
   id?: string;
@@ -8,41 +8,12 @@ interface SectionProps {
 }
 
 export function Section({ id, className = "", containerClassName = "", children }: SectionProps) {
-  const ref = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <section
-      ref={ref}
       id={id}
       className={`py-16 md:py-24 scroll-mt-24 relative ${className}`}
     >
-      <div
-        className={`max-w-[1200px] mx-auto px-6 lia-reveal ${
-          visible ? "is-visible" : ""
-        } ${containerClassName}`}
-      >
+      <div className={`site-container ${containerClassName}`}>
         {children}
       </div>
     </section>
@@ -75,11 +46,7 @@ export function SectionHeading({
         {title}
       </h2>
       {subtitle && (
-        <p
-          className={`mt-4 text-base text-[#8E9DAE] leading-relaxed ${
-            centered ? "max-w-2xl mx-auto" : "max-w-2xl"
-          }`}
-        >
+        <p className={`mt-4 text-base text-[#8E9DAE] leading-relaxed ${centered ? "max-w-3xl mx-auto" : "w-full"}`}>
           {subtitle}
         </p>
       )}

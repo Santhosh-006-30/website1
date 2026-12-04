@@ -58,6 +58,10 @@ export type Event = {
   description: string;
   shortDescription: string;
   image?: string;
+  images?: {
+    url: string;
+    caption?: string | null;
+  }[];
   featured: boolean;
   featuredOnHome?: boolean;
   organizerType: "LIA" | "LIA_COLLABORATION" | "DISTRICT" | "EXTERNAL";

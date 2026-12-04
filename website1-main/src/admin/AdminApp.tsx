@@ -26,6 +26,7 @@ import { ProjectPreview } from './preview/ProjectPreview';
 import { CareerPreview } from './preview/CareerPreview';
 import { CareersManager } from './careers/CareersManager';
 import { CareerForm } from './careers/CareerForm';
+import { SubmissionsManager } from './submissions/SubmissionsManager';
 import { AnalyticsDashboard } from './analytics/AnalyticsDashboard';
 import { SEO } from '../components/SEO';
 
@@ -80,6 +81,9 @@ export const AdminApp: React.FC = () => {
         <Route path="team" element={<TeamManager />} />
         <Route path="team/new" element={<TeamMemberForm />} />
         <Route path="team/:id/edit" element={<TeamMemberForm />} />
+
+        {/* Join & Contact Submissions Inbox */}
+        <Route path="submissions" element={<SubmissionsManager />} />
 
         {/* Website Content Manager */}
         <Route path="content" element={<ContentManager />} />

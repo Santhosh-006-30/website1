@@ -121,9 +121,9 @@ export const Navbar = (_props: NavbarProps) => {
   return (
     <header
       ref={navRef}
-      className="fixed top-0 left-0 right-0 z-50 bg-[#07111F]/95 border-b border-[rgba(245,241,232,0.12)]"
+      className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#050C17]/95 via-[#0A1A33]/92 to-[#061021]/95 backdrop-blur-md border-b border-[rgba(201,169,97,0.22)]"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div className="site-container h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
         {/* Logo Left */}
         <Link
           to="/"
@@ -150,7 +150,7 @@ export const Navbar = (_props: NavbarProps) => {
         {/* Desktop Nav Links (Rotaract GCT style) */}
         <nav
           aria-label="Main Navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-7"
+          className="hidden lg:flex items-center gap-5 xl:gap-8 2xl:gap-10"
         >
           {NAV_ITEMS.map((item) => {
             const active = isItemActive(item);
@@ -168,10 +168,10 @@ export const Navbar = (_props: NavbarProps) => {
                   <Link
                     to={item.to}
                     aria-current={active ? "page" : undefined}
-                    className={`lia-nav-link font-nav text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] py-2 transition-colors whitespace-nowrap ${
+                    className={`font-nav text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] py-2 border-b-2 transition-colors whitespace-nowrap ${
                       active
-                        ? "text-[#C9A961]"
-                        : "text-[#F5F1E8] hover:text-[#C9A961]"
+                        ? "text-[#C9A961] border-[#C9A961]"
+                        : "text-[#F5F1E8] border-transparent hover:text-[#C9A961]"
                     }`}
                   >
                     {item.label}
@@ -222,10 +222,10 @@ export const Navbar = (_props: NavbarProps) => {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             to="/join"
-            className={`px-4 sm:px-5 py-2 font-nav text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] border transition-colors whitespace-nowrap ${
+            className={`px-4 sm:px-5 py-2 font-nav text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] border transition-all whitespace-nowrap ${
               location.pathname.startsWith("/join")
-                ? "bg-[#C9A961] text-[#07111F] border-[#C9A961]"
-                : "border-[#C9A961] text-[#C9A961] hover:bg-[#C9A961] hover:text-[#07111F]"
+                ? "bg-gradient-to-r from-[#E4C77B] via-[#C9A961] to-[#A68238] text-[#060E1B] border-[#E4C77B]"
+                : "border-[#C9A961]/80 text-[#E4C77B] bg-gradient-to-r from-[#C9A961]/10 to-transparent hover:from-[#E4C77B] hover:to-[#A68238] hover:text-[#060E1B] hover:border-[#E4C77B]"
             }`}
           >
             JOIN
@@ -252,9 +252,9 @@ export const Navbar = (_props: NavbarProps) => {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-menu"
-          className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-0 bg-[#07111F] border-t border-[rgba(245,241,232,0.12)] overflow-y-auto z-40"
+          className="lg:hidden fixed inset-x-0 top-16 sm:top-20 bottom-0 lia-page border-t border-[rgba(201,169,97,0.2)] overflow-y-auto z-40"
         >
-          <div className="max-w-[1200px] mx-auto px-6 py-6 space-y-1">
+          <div className="site-container py-6 space-y-1">
             {NAV_ITEMS.map((item) => {
               const active = isItemActive(item);
               const hasDropdown = Boolean(item.dropdown && item.dropdown.length > 0);

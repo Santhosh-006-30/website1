@@ -2,6 +2,16 @@ import { supabase } from '../lib/supabase';
 import type { GalleryAlbum, GalleryImage, PaginatedResult, PaginationOptions } from '../types/supabase';
 import { logAuditEvent } from './audit';
 
+function dedupeImagesByUrl(images: GalleryImage[]): GalleryImage[] {
+  const seen = new Set<string>();
+  return images.filter((img) => {
+    const key = (img.image_url || img.id).trim();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export async function getPublishedGalleryImages(): Promise<GalleryImage[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -13,10 +23,11 @@ export async function getPublishedGalleryImages(): Promise<GalleryImage[]> {
     console.error('[gallery] getPublishedGalleryImages error:', error.message);
     return [];
   }
-  return (data ?? []).map((row: any) => {
+  const mapped = (data ?? []).map((row: any) => {
     const { gallery_albums: _ga, ...img } = row;
     return img as GalleryImage;
   });
+  return dedupeImagesByUrl(mapped);
 }
 
 export interface AlbumWithImages extends GalleryAlbum {
@@ -36,7 +47,9 @@ export async function getPublishedAlbumsWithImages(): Promise<AlbumWithImages[]>
   }
   return (data ?? []).map((album: any) => ({
     ...album,
-    images: (album.gallery_images ?? []).sort((a: GalleryImage, b: GalleryImage) => a.sort_order - b.sort_order),
+    images: dedupeImagesByUrl(
+      (album.gallery_images ?? []).sort((a: GalleryImage, b: GalleryImage) => a.sort_order - b.sort_order)
+    ),
   }));
 }
 

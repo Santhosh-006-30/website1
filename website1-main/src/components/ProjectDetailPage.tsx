@@ -127,7 +127,7 @@ export const ProjectDetailPage: React.FC = () => {
     : undefined;
 
   return (
-    <div className="min-h-screen bg-[#07111F] text-[#F5F1E8] flex flex-col">
+    <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
       <SEO
         title={loading ? "Loading Project..." : project ? `${project.title} — Project` : "Project Not Found"}
         description={
@@ -144,7 +144,7 @@ export const ProjectDetailPage: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow pt-24 sm:pt-28 pb-20">
-        <div className="max-w-[1200px] mx-auto px-6 space-y-8">
+        <div className="site-container space-y-8">
           <Link
             to="/projects"
             className="inline-flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961] hover:text-[#A88842]"
@@ -168,7 +168,7 @@ export const ProjectDetailPage: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <article className="bg-[#0E1F38] border border-[rgba(245,241,232,0.12)]">
+            <article className="lia-card">
               {project.image && (
                 <div className="aspect-[16/9] max-h-[460px] w-full bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
                   <img
