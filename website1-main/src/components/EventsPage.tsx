@@ -275,11 +275,13 @@ export const EventsPage: React.FC = () => {
                       >
                         <div>
                           <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)]">
-                            <EventPhotoStage
-                              photos={ev.images ?? (ev.image ? [{ url: ev.image }] : [])}
-                              title={ev.title}
-                              variant="card"
-                            />
+                            <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105">
+                              <EventPhotoStage
+                                photos={ev.images ?? (ev.image ? [{ url: ev.image }] : [])}
+                                title={ev.title}
+                                variant="card"
+                              />
+                            </div>
                           </div>
 
                           <div className="p-6 space-y-3">
@@ -307,7 +309,7 @@ export const EventsPage: React.FC = () => {
                             <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
                             <span className="truncate">{ev.location || "Coimbatore"}</span>
                           </span>
-                          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] shrink-0">
+                          <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
                             Details →
                           </span>
                         </div>

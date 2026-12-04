@@ -103,16 +103,16 @@ export const EventPhotoStage = ({
                 {groupSlides.map((photo, slideIdx) => (
                   <figure
                     key={`${groupIdx}-${slideIdx}-${photo.url}`}
-                    className="shrink-0 w-[84vw] sm:w-[68vw] md:w-[54vw] lg:w-[44vw] max-w-[780px] bg-[#07111F] border border-[rgba(245,241,232,0.14)] flex flex-col justify-between overflow-hidden"
+                    className="group/slide shrink-0 w-[84vw] sm:w-[68vw] md:w-[54vw] lg:w-[44vw] max-w-[780px] bg-[#07111F] border border-[rgba(245,241,232,0.14)] hover:border-[#E4C77B]/65 transition-colors duration-300 flex flex-col justify-between overflow-hidden"
                   >
-                    <div className="w-full h-[260px] sm:h-[380px] md:h-[460px] flex items-center justify-center bg-[#040812] p-2">
+                    <div className="w-full h-[260px] sm:h-[380px] md:h-[460px] flex items-center justify-center bg-[#040812] p-2 overflow-hidden">
                       <img
                         src={photo.url}
                         alt={photo.caption || `${title} photo ${(slideIdx % normalizedPhotos.length) + 1}`}
                         loading="eager"
                         decoding="async"
                         onError={(e) => handleImgError(e.currentTarget)}
-                        className="w-full h-full object-contain mx-auto"
+                        className="w-full h-full object-contain mx-auto transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/slide:scale-[1.03]"
                       />
                     </div>
                     {photo.caption && (

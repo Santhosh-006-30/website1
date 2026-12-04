@@ -21,6 +21,7 @@
     --lia-gold-hover: #A88842;
     --lia-border: rgba(245, 241, 232, 0.12);
     --lia-border-gold: rgba(201, 169, 97, 0.34);
+    --lia-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html {
@@ -115,7 +116,10 @@
     );
     border: 1px solid rgba(245, 241, 232, 0.13);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    transition:
+      border-color 0.32s var(--lia-ease),
+      box-shadow 0.4s var(--lia-ease),
+      transform 0.4s var(--lia-ease);
   }
   .lia-card-interactive:hover {
     transform: translateY(-4px);
@@ -150,13 +154,21 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      background 0.3s var(--lia-ease),
+      color 0.25s var(--lia-ease),
+      border-color 0.3s var(--lia-ease),
+      box-shadow 0.32s var(--lia-ease),
+      transform 0.25s var(--lia-ease);
   }
   .lia-btn-outline:hover {
     background: linear-gradient(135deg, #E4C77B 0%, #C9A961 55%, #A68238 100%);
     border-color: #E4C77B;
     color: #060E1B;
     box-shadow: 0 8px 24px -8px rgba(201, 169, 97, 0.4);
+  }
+  .lia-btn-outline:active {
+    transform: scale(0.985);
   }
 
   .lia-btn-solid {
@@ -166,11 +178,17 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    transition: filter 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      filter 0.28s var(--lia-ease),
+      box-shadow 0.32s var(--lia-ease),
+      transform 0.25s var(--lia-ease);
   }
   .lia-btn-solid:hover {
     filter: brightness(1.06);
     box-shadow: 0 10px 26px -8px rgba(201, 169, 97, 0.45);
+  }
+  .lia-btn-solid:active {
+    transform: scale(0.985);
   }
 
   /* Clean gradient surfaces for admin & legacy classes */
@@ -247,6 +265,25 @@
     width: 100%;
   }
 
+  @media (min-width: 640px) {
+    .lia-marquee-edge-fade {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 3.5%,
+        #000 96.5%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 3.5%,
+        #000 96.5%,
+        transparent 100%
+      );
+    }
+  }
+
   .lia-marquee-track {
     display: flex;
     width: max-content;
@@ -260,9 +297,20 @@
     animation-play-state: paused;
   }
 
+  .lia-event-card {
+    will-change: transform, opacity;
+    transition:
+      transform 0.48s var(--lia-ease),
+      opacity 0.42s var(--lia-ease),
+      filter 0.42s var(--lia-ease),
+      border-color 0.35s var(--lia-ease),
+      box-shadow 0.48s var(--lia-ease);
+  }
+
   .lia-marquee-viewport.lia-marquee-paused .lia-event-card:not(.lia-event-card-active) {
-    opacity: 0.62;
-    filter: saturate(0.8);
+    opacity: 0.58;
+    filter: saturate(0.78);
+    transform: scale(0.985);
   }
 }
 
