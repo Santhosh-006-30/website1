@@ -77,14 +77,15 @@ export const Events = () => {
         )
       : orderedEvents;
   const marqueeDurationSec = Math.max(24, loopEvents.length * 5.5);
-  const isPaused = Boolean(hoveredKey || touchedKey);
+  const activeKey = touchedKey ?? hoveredKey;
+  const isPaused = Boolean(activeKey);
 
   const renderEventCard = (ev: Event, cardKey: string, isDuplicateGroup: boolean) => {
-    const isActive = touchedKey === cardKey || hoveredKey === cardKey;
+    const isActive = activeKey === cardKey;
     const detailText = ev.description || ev.shortDescription;
 
     const handleCardClick = () => {
-      // On touch screens, first tap reveals the hover/details card; second tap opens the full page.
+      // On touch screens, first tap pauses and reveals full event details; second tap navigates.
       if (lastPointerTypeRef.current === "touch" && touchedKey !== cardKey) {
         setTouchedKey(cardKey);
         return;
@@ -97,27 +98,40 @@ export const Events = () => {
         onPointerDown={(e) => {
           lastPointerTypeRef.current = e.pointerType || "mouse";
         }}
-        onMouseEnter={() => {
-          if (lastPointerTypeRef.current !== "touch") {
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "touch") {
             setHoveredKey(cardKey);
           }
         }}
-        onMouseLeave={() => {
-          setHoveredKey((prev) => (prev === cardKey ? null : prev));
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "touch") {
+            setHoveredKey((prev) => (prev === cardKey ? null : prev));
+          }
         }}
         onClick={handleCardClick}
-        className={`relative w-[82vw] sm:w-[360px] lg:w-[410px] shrink-0 group lia-card-interactive flex flex-col justify-between cursor-pointer overflow-hidden transition-all duration-300 ${
+        className={`lia-event-card relative w-[82vw] sm:w-[360px] lg:w-[410px] shrink-0 group lia-card-interactive flex flex-col justify-between cursor-pointer overflow-hidden transition-all duration-300 ease-out ${
           isActive
-            ? "-translate-y-2 scale-[1.02] z-20 border-[#E4C77B] shadow-[0_22px_52px_-12px_rgba(2,8,20,0.92),0_0_0_1px_rgba(228,199,123,0.45)]"
-            : "hover:-translate-y-2 hover:scale-[1.02] hover:z-20"
+            ? "lia-event-card-active -translate-y-4 scale-[1.05] z-30 border-[#E4C77B] ring-1 ring-[#E4C77B]/70 shadow-[0_26px_60px_-14px_rgba(2,8,20,0.95),0_0_32px_-8px_rgba(228,199,123,0.45)]"
+            : "hover:-translate-y-4 hover:scale-[1.05] hover:z-30"
         }`}
       >
         <div>
           <div className="aspect-[16/10] bg-[#040812] overflow-hidden border-b border-[rgba(245,241,232,0.12)] relative">
-            <EventPhotoStage
-              photos={ev.images ?? (ev.image ? [{ url: ev.image }] : [])}
-              title={ev.title}
-              variant="card"
+            <div
+              className={`w-full h-full transition-transform duration-500 ease-out ${
+                isActive ? "scale-105" : "group-hover:scale-105"
+              }`}
+            >
+              <EventPhotoStage
+                photos={ev.images ?? (ev.image ? [{ url: ev.image }] : [])}
+                title={ev.title}
+                variant="card"
+              />
+            </div>
+            <div
+              className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07111F]/90 via-transparent to-transparent transition-opacity duration-300 ${
+                isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+              }`}
             />
           </div>
 
@@ -155,21 +169,21 @@ export const Events = () => {
           </span>
         </div>
 
-        {/* Rich Hover & Touch Event Details Panel */}
+        {/* Rich Hover & Touch Event Details Sheet — keeps photo peeking at top */}
         <div
-          className={`absolute inset-0 z-30 flex flex-col justify-between p-5 sm:p-6 bg-gradient-to-b from-[#0C1D3A]/98 via-[#081326]/98 to-[#050C18]/98 backdrop-blur-md transition-all duration-300 ${
+          className={`absolute inset-x-0 bottom-0 top-24 z-30 flex flex-col justify-between p-5 bg-gradient-to-b from-[#0C1D3A]/96 via-[#081326]/98 to-[#050C18]/99 backdrop-blur-md border-t border-[#E4C77B]/55 transition-all duration-300 ease-out ${
             isActive
               ? "opacity-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 translate-y-3 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto"
+              : "opacity-0 translate-y-6 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto"
           }`}
         >
-          <div className="space-y-3 overflow-y-auto pr-1">
+          <div className="space-y-2.5 overflow-y-auto pr-1">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[10px] font-semibold uppercase tracking-[0.1em]">
                   {ev.displayDate || ev.date}
                 </span>
-                <span className="px-2 py-0.5 border border-[rgba(228,199,123,0.4)] font-nav text-[10px] uppercase tracking-[0.1em] text-[#E4C77B]">
+                <span className="px-2 py-0.5 border border-[rgba(228,199,123,0.45)] font-nav text-[10px] uppercase tracking-[0.1em] text-[#E4C77B]">
                   {ROLE_LABELS[ev.liaRole] || ev.category}
                 </span>
               </div>
@@ -190,7 +204,7 @@ export const Events = () => {
             </div>
 
             <div>
-              <h3 className="font-display text-xl font-semibold text-[#F5F1E8] leading-snug">
+              <h3 className="font-display text-lg sm:text-xl font-semibold text-[#F5F1E8] leading-snug">
                 {ev.title}
               </h3>
               {ev.subtitle && (
@@ -198,7 +212,7 @@ export const Events = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-1.5 text-xs text-[#F5F1E8]/85 pt-1 border-t border-[rgba(245,241,232,0.12)]">
+            <div className="grid grid-cols-1 gap-1 text-xs text-[#F5F1E8]/90 pt-1.5 border-t border-[rgba(245,241,232,0.12)]">
               <div className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
                 <span className="truncate">{ev.location || "Coimbatore"}</span>
@@ -217,12 +231,12 @@ export const Events = () => {
               )}
             </div>
 
-            <p className="text-xs sm:text-sm text-[#F5F1E8]/90 leading-relaxed line-clamp-5">
+            <p className="text-xs sm:text-sm text-[#F5F1E8]/90 leading-relaxed line-clamp-4">
               {detailText}
             </p>
 
             {ev.tags && ev.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {ev.tags.slice(0, 3).map((tag) => (
                   <span
                     key={tag}
@@ -235,8 +249,8 @@ export const Events = () => {
             )}
           </div>
 
-          <div className="pt-3 mt-3 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between gap-2 shrink-0">
-            <span className="font-nav text-[10px] uppercase tracking-[0.1em] text-[#8E9DAE]">
+          <div className="pt-2.5 mt-2 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between gap-2 shrink-0">
+            <span className="font-nav text-[10px] uppercase tracking-[0.1em] text-[#8E9DAE] truncate">
               {ev.images && ev.images.length > 1
                 ? `${ev.images.length} photos · ${ev.category}`
                 : ev.category}
@@ -259,7 +273,7 @@ export const Events = () => {
   return (
     <section id="events" className="py-16 md:py-24 scroll-mt-24 relative bg-transparent">
       <div className="site-container">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div className="space-y-2">
             <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
               Events
@@ -287,13 +301,13 @@ export const Events = () => {
 
       {/* Continuous Right-to-Left Loop Across All Events */}
       {orderedEvents.length === 1 ? (
-        <div ref={viewportRef} className="site-container py-4">
+        <div ref={viewportRef} className="site-container py-8">
           {renderEventCard(orderedEvents[0], `single-${orderedEvents[0].id}`, false)}
         </div>
       ) : orderedEvents.length > 1 ? (
         <div
           ref={viewportRef}
-          className={`lia-marquee-viewport py-5 ${isPaused ? "lia-marquee-paused" : ""}`}
+          className={`lia-marquee-viewport py-8 ${isPaused ? "lia-marquee-paused" : ""}`}
           style={{ "--marquee-duration": `${marqueeDurationSec}s` } as CSSProperties}
         >
           <div className="lia-marquee-track">
@@ -320,7 +334,7 @@ export const Events = () => {
       {/* Next Meeting Strip — hidden if none */}
       {nextMeeting && (
         <div className="site-container">
-          <div className="mt-6 lia-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="mt-4 lia-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="px-2.5 py-0.5 bg-[#C9A961] text-[#07111F] font-nav text-[11px] font-semibold uppercase tracking-[0.1em]">
