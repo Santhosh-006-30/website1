@@ -61,19 +61,30 @@ export const Contact = () => {
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="space-y-1 min-w-0">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Direct Contact Numbers</h3>
-                <div className="space-y-0.5">
-                  {CLUB_INFO.contact.phones.map((phone, idx) => (
-                    <a
-                      key={idx}
-                      href={`tel:${phone.replace(/\s+/g, "")}`}
-                      className="block text-sm sm:text-base font-semibold text-white hover:text-[#D7B65A] transition-colors"
-                    >
-                      {phone}
-                    </a>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Official Secretariat Lines</h3>
+                <div className="space-y-2 pt-1">
+                  {(CLUB_INFO.contact.phoneContacts ??
+                    CLUB_INFO.contact.phones.map((number) => ({
+                      name: "",
+                      designation: "",
+                      number,
+                    }))
+                  ).map((entry, idx) => (
+                    <div key={idx} className="space-y-0.5">
+                      {(entry.name || entry.designation) && (
+                        <div className="text-xs text-[#D7B65A] font-medium">
+                          {[entry.name, entry.designation].filter(Boolean).join(" — ")}
+                        </div>
+                      )}
+                      <a
+                        href={`tel:${entry.number.replace(/\s+/g, "")}`}
+                        className="block text-sm sm:text-base font-semibold text-white hover:text-[#D7B65A] transition-colors"
+                      >
+                        {entry.number}
+                      </a>
+                    </div>
                   ))}
                 </div>
-                <div className="text-[11px] text-slate-500 pt-1">Official Secretariat Lines</div>
               </div>
             </div>
 

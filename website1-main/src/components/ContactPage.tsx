@@ -74,20 +74,41 @@ export const ContactPage: React.FC = () => {
           <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Left: Contact Details */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="lia-card p-6 space-y-2">
+              <div className="lia-card p-6 space-y-3">
                 <div className="flex items-center gap-2 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
                   <Phone className="w-4 h-4" />
                   <span>Official Secretariat Lines</span>
                 </div>
-                <div className="space-y-1 pt-1">
-                  {CLUB_INFO.contact.phones.map((phone) => (
-                    <a
-                      key={phone}
-                      href={`tel:${phone.replace(/\s+/g, "")}`}
-                      className="block text-base font-medium text-[#F5F1E8] hover:text-[#C9A961] transition-colors"
-                    >
-                      {phone}
-                    </a>
+                <div className="divide-y divide-[rgba(245,241,232,0.1)] pt-1">
+                  {(CLUB_INFO.contact.phoneContacts ??
+                    CLUB_INFO.contact.phones.map((number) => ({
+                      name: "",
+                      designation: "",
+                      number,
+                    }))
+                  ).map((entry) => (
+                    <div key={entry.number} className="py-2.5 first:pt-1 last:pb-0 space-y-0.5">
+                      {(entry.name || entry.designation) && (
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                          {entry.name && (
+                            <span className="text-sm font-semibold text-[#F5F1E8]">
+                              {entry.name}
+                            </span>
+                          )}
+                          {entry.designation && (
+                            <span className="font-nav text-[11px] uppercase tracking-[0.08em] text-[#C9A961]">
+                              {entry.designation}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      <a
+                        href={`tel:${entry.number.replace(/\s+/g, "")}`}
+                        className="block text-base font-medium text-[#F5F1E8]/90 hover:text-[#C9A961] transition-colors"
+                      >
+                        {entry.number}
+                      </a>
+                    </div>
                   ))}
                 </div>
               </div>

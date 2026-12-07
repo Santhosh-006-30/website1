@@ -27,6 +27,11 @@ export type ClubInfo = {
   };
   contact: {
     phones: string[];
+    phoneContacts?: {
+      name: string;
+      designation: string;
+      number: string;
+    }[];
     email: string;
     instagram: string;
     instagramUrl: string;

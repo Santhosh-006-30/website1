@@ -27,6 +27,18 @@ export const CLUB_INFO: ClubInfo = {
   },
   contact: {
     phones: ["+91 63697 98451", "+91 93458 72409"],
+    phoneContacts: [
+      {
+        name: "Rtr. Hariharan",
+        designation: "Club President",
+        number: "+91 63697 98451",
+      },
+      {
+        name: "Rtr. Tamilselvan.T",
+        designation: "Secretary Communication",
+        number: "+91 93458 72409",
+      },
+    ],
     email: "racleadindiaahead2021@gmail.com",
     instagram: "@rotaract.clubof.lia",
     instagramUrl: "https://www.instagram.com/rotaract.clubof.lia/",

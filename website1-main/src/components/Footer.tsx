@@ -79,17 +79,30 @@ export const Footer = (_props: FooterProps) => {
                     {CLUB_INFO.contact.email}
                   </a>
                 </p>
-                <p className="space-x-3">
-                  {CLUB_INFO.contact.phones.map((phone) => (
-                    <a
-                      key={phone}
-                      href={`tel:${phone.replace(/\s+/g, "")}`}
-                      className="hover:text-[#C9A961] transition-colors"
-                    >
-                      {phone}
-                    </a>
+                <div className="space-y-1.5 pt-0.5">
+                  {(CLUB_INFO.contact.phoneContacts ??
+                    CLUB_INFO.contact.phones.map((number) => ({
+                      name: "",
+                      designation: "",
+                      number,
+                    }))
+                  ).map((entry) => (
+                    <div key={entry.number} className="text-xs leading-snug">
+                      {(entry.name || entry.designation) && (
+                        <span className="block text-[#F5F1E8]/90 font-medium">
+                          {entry.name}
+                          {entry.designation ? ` · ${entry.designation}` : ""}
+                        </span>
+                      )}
+                      <a
+                        href={`tel:${entry.number.replace(/\s+/g, "")}`}
+                        className="text-[#8E9DAE] hover:text-[#C9A961] transition-colors"
+                      >
+                        {entry.number}
+                      </a>
+                    </div>
                   ))}
-                </p>
+                </div>
                 <div className="flex items-center gap-4 pt-1 text-xs font-nav uppercase tracking-[0.1em]">
                   <a
                     href={CLUB_INFO.contact.instagramUrl}
