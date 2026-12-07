@@ -256,7 +256,9 @@ export interface TeamMember {
   letter_image_url: string | null;
   term: string;
   college_company: string | null;
+  profession?: string | null;
   blood_group: string | null;
+  email?: string | null;
   is_executive: boolean;
   display_order: number;
   show_on_home?: boolean;

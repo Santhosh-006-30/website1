@@ -223,7 +223,13 @@ export function mapDbTeamMemberToPublic(dbMember: any): TeamMember {
     bio: dbMember.bio || staticMatch?.bio || undefined,
     collegeOrCompany:
       dbMember.college_company || staticMatch?.collegeOrCompany || undefined,
+    profession:
+      dbMember.profession || staticMatch?.profession || undefined,
     department: dbMember.department || staticMatch?.department || undefined,
+    bloodGroup:
+      dbMember.blood_group || staticMatch?.bloodGroup || undefined,
+    email:
+      dbMember.email || staticMatch?.email || undefined,
     isExecutive: Boolean(dbMember.is_executive ?? staticMatch?.isExecutive),
     showOnHome:
       dbMember.show_on_home !== null && dbMember.show_on_home !== undefined

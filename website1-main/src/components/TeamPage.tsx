@@ -1,5 +1,31 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { FileText, GraduationCap, X, Building, Search } from "lucide-react";
+import {
+  FileText,
+  GraduationCap,
+  X,
+  Building,
+  Search,
+  Briefcase,
+  Droplet,
+  Mail,
+} from "lucide-react";
+
+const LinkedinBadgeIcon = ({ className }: { className?: string }) => (
+  <svg
+    className={className}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
 import { TEAM_MEMBERS } from "../data/team";
 import type { TeamMember } from "../types";
 import { getPublishedTeamMembers } from "../services/team";
@@ -49,6 +75,10 @@ export const TeamPage: React.FC = () => {
               ...dbMember,
               image: dbMember.image || staticMatch.image,
               letterImage: dbMember.letterImage || staticMatch.letterImage,
+              bloodGroup: dbMember.bloodGroup || staticMatch.bloodGroup,
+              profession: dbMember.profession || staticMatch.profession,
+              email: dbMember.email || staticMatch.email,
+              linkedin: dbMember.linkedin || staticMatch.linkedin,
             };
           });
           setMembersList(merged);
@@ -88,6 +118,9 @@ export const TeamPage: React.FC = () => {
       (m) =>
         m.name.toLowerCase().includes(q) ||
         m.position.toLowerCase().includes(q) ||
+        (m.profession && m.profession.toLowerCase().includes(q)) ||
+        (m.bloodGroup && m.bloodGroup.toLowerCase().includes(q)) ||
+        (m.email && m.email.toLowerCase().includes(q)) ||
         (m.collegeOrCompany && m.collegeOrCompany.toLowerCase().includes(q))
     );
   }, [membersList, searchQuery]);
@@ -102,75 +135,143 @@ export const TeamPage: React.FC = () => {
     [filteredMembers]
   );
 
-  const renderMemberCard = (member: TeamMember) => (
-    <article
-      key={member.id}
-      onClick={() => setSelectedMember(member)}
-      role="button"
-      tabIndex={0}
-      aria-label={`View profile of ${member.name}`}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setSelectedMember(member);
-        }
-      }}
-      className="group lia-card-interactive flex flex-col justify-between cursor-pointer"
-    >
-      <div>
-        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#0D2140] via-[#09182F] to-[#061021] border-b border-[rgba(245,241,232,0.12)]">
-          {member.image ? (
-            <>
-              <img
-                src={getAssetUrl(member.image, "")}
-                alt={member.name}
-                loading="eager"
-                decoding="async"
-                className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
-              />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#081428]/75 to-transparent" />
-            </>
-          ) : (
-            <div className="w-full h-full flex items-center justify-center font-display text-2xl text-[#C9A961]">
-              {member.name.slice(0, 2).toUpperCase()}
-            </div>
-          )}
-        </div>
+  const renderMemberCard = (member: TeamMember) => {
+    const professionLabel =
+      member.profession || member.collegeOrCompany || member.department || "Rotaractor";
 
-        <div className="p-5 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C9A961]">
-              {member.position}
-            </span>
-            <span className="font-nav text-[10px] text-[#8E9DAE] shrink-0">
-              {member.term}
-            </span>
+    return (
+      <article
+        key={member.id}
+        onClick={() => setSelectedMember(member)}
+        role="button"
+        tabIndex={0}
+        aria-label={`View profile of ${member.name}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setSelectedMember(member);
+          }
+        }}
+        className="group lia-card-interactive flex flex-col justify-between cursor-pointer"
+      >
+        <div>
+          <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#0D2140] via-[#09182F] to-[#061021] border-b border-[rgba(245,241,232,0.12)]">
+            {member.image ? (
+              <>
+                <img
+                  src={getAssetUrl(member.image, "")}
+                  alt={member.name}
+                  loading="eager"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#081428]/75 to-transparent" />
+              </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center font-display text-2xl text-[#C9A961]">
+                {member.name.slice(0, 2).toUpperCase()}
+              </div>
+            )}
+
+            {member.bloodGroup && (
+              <span
+                title={`Blood Group: ${member.bloodGroup}`}
+                className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-[#07111F]/88 backdrop-blur-sm border border-rose-400/35 text-[11px] font-nav font-semibold tracking-wider text-rose-200"
+              >
+                <Droplet className="w-3 h-3 text-rose-400 shrink-0" />
+                <span>{member.bloodGroup}</span>
+              </span>
+            )}
           </div>
 
-          <h3 className="font-display text-lg font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
-            {member.name}
-          </h3>
-        </div>
-      </div>
+          <div className="p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C9A961]">
+                {member.position}
+              </span>
+              <span className="font-nav text-[10px] text-[#8E9DAE] shrink-0">
+                {member.term}
+              </span>
+            </div>
 
-      <div className="px-5 py-3 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between gap-2 text-xs text-[#8E9DAE]">
-        <span className="truncate">{member.collegeOrCompany || "Rotaract District 3206"}</span>
-        {member.letterImage && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowLetterModal(member);
-            }}
-            className="font-nav text-[10px] font-semibold uppercase tracking-[0.1em] text-[#C9A961] hover:text-[#A88842] shrink-0 flex items-center gap-1 cursor-pointer"
-          >
-            <FileText className="w-3 h-3" />
-            <span>Letter</span>
-          </button>
-        )}
-      </div>
-    </article>
-  );
+            <h3 className="font-display text-lg font-semibold text-[#F5F1E8] group-hover:text-[#C9A961] transition-colors leading-snug">
+              {member.name}
+            </h3>
+
+            <div className="space-y-1.5 pt-1 text-xs text-[#98A7B9]">
+              <div className="flex items-center gap-2 min-w-0">
+                <Briefcase className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                <span className="truncate text-[#F5F1E8]/85">{professionLabel}</span>
+              </div>
+
+              <div className="flex items-center gap-2 min-w-0">
+                <Mail className="w-3.5 h-3.5 text-[#C9A961] shrink-0" />
+                {member.email ? (
+                  <a
+                    href={`mailto:${member.email}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="truncate text-[#F5F1E8]/85 hover:text-[#C9A961] transition-colors"
+                  >
+                    {member.email}
+                  </a>
+                ) : (
+                  <span className="truncate text-[#6E7E91]">Mail ID not listed</span>
+                )}
+              </div>
+
+              {!member.bloodGroup && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <Droplet className="w-3.5 h-3.5 text-rose-400/75 shrink-0" />
+                  <span className="text-[#6E7E91]">Blood group not listed</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="px-5 py-3 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between gap-2 text-xs text-[#8E9DAE]">
+          {member.linkedin ? (
+            <a
+              href={member.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex items-center gap-1.5 font-nav text-[10px] font-semibold uppercase tracking-[0.1em] text-sky-300 hover:text-sky-200 transition-colors shrink-0"
+            >
+              <LinkedinBadgeIcon className="w-3.5 h-3.5" />
+              <span>LinkedIn</span>
+            </a>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 font-nav text-[10px] uppercase tracking-[0.1em] text-[#6E7E91] shrink-0">
+              <LinkedinBadgeIcon className="w-3.5 h-3.5" />
+              <span>LinkedIn</span>
+            </span>
+          )}
+
+          <div className="flex items-center gap-3 min-w-0">
+            {member.bloodGroup && (
+              <span className="font-nav text-[10px] uppercase tracking-[0.08em] text-rose-300/90 shrink-0">
+                {member.bloodGroup}
+              </span>
+            )}
+            {member.letterImage && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowLetterModal(member);
+                }}
+                className="font-nav text-[10px] font-semibold uppercase tracking-[0.1em] text-[#C9A961] hover:text-[#A88842] shrink-0 flex items-center gap-1 cursor-pointer"
+              >
+                <FileText className="w-3 h-3" />
+                <span>Letter</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   return (
     <div className="min-h-screen lia-page text-[#F5F1E8] flex flex-col">
@@ -310,42 +411,93 @@ export const TeamPage: React.FC = () => {
                 </p>
               )}
 
-              {selectedMember.collegeOrCompany && (
-                <div className="flex items-center gap-2 text-xs text-[#F5F1E8]">
-                  <Building className="w-4 h-4 text-[#C9A961] shrink-0" />
-                  <span>{selectedMember.collegeOrCompany}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="bg-[#152A4A]/70 border border-[rgba(245,241,232,0.1)] p-3 space-y-1">
+                  <span className="flex items-center gap-1.5 font-nav text-[10px] uppercase tracking-[0.1em] text-[#C9A961]">
+                    <Briefcase className="w-3 h-3" />
+                    Profession / Affiliation
+                  </span>
+                  <span className="block text-xs text-[#F5F1E8]">
+                    {selectedMember.profession ||
+                      selectedMember.collegeOrCompany ||
+                      selectedMember.department ||
+                      "Rotaractor"}
+                  </span>
                 </div>
-              )}
 
-              {!selectedMember.collegeOrCompany && selectedMember.department && (
-                <div className="flex items-center gap-2 text-xs text-[#F5F1E8]">
+                <div className="bg-[#152A4A]/70 border border-[rgba(245,241,232,0.1)] p-3 space-y-1">
+                  <span className="flex items-center gap-1.5 font-nav text-[10px] uppercase tracking-[0.1em] text-rose-300">
+                    <Droplet className="w-3 h-3 text-rose-400" />
+                    Blood Group
+                  </span>
+                  <span className="block text-xs text-[#F5F1E8]">
+                    {selectedMember.bloodGroup || "Not listed"}
+                  </span>
+                </div>
+
+                <div className="bg-[#152A4A]/70 border border-[rgba(245,241,232,0.1)] p-3 space-y-1">
+                  <span className="flex items-center gap-1.5 font-nav text-[10px] uppercase tracking-[0.1em] text-[#C9A961]">
+                    <Mail className="w-3 h-3" />
+                    Email ID
+                  </span>
+                  {selectedMember.email ? (
+                    <a
+                      href={`mailto:${selectedMember.email}`}
+                      className="block text-xs text-[#F5F1E8] hover:text-[#C9A961] break-all"
+                    >
+                      {selectedMember.email}
+                    </a>
+                  ) : (
+                    <span className="block text-xs text-[#8E9DAE]">Not listed yet</span>
+                  )}
+                </div>
+
+                <div className="bg-[#152A4A]/70 border border-[rgba(245,241,232,0.1)] p-3 space-y-1">
+                  <span className="flex items-center gap-1.5 font-nav text-[10px] uppercase tracking-[0.1em] text-sky-300">
+                    <LinkedinBadgeIcon className="w-3 h-3" />
+                    LinkedIn
+                  </span>
+                  {selectedMember.linkedin ? (
+                    <a
+                      href={selectedMember.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-[#C9A961] hover:text-[#E4C77B]"
+                    >
+                      View LinkedIn Profile →
+                    </a>
+                  ) : (
+                    <span className="block text-xs text-[#8E9DAE]">Not linked yet</span>
+                  )}
+                </div>
+              </div>
+
+              {selectedMember.collegeOrCompany &&
+                selectedMember.profession &&
+                selectedMember.profession !== selectedMember.collegeOrCompany && (
+                  <div className="flex items-center gap-2 text-xs text-[#F5F1E8]">
+                    <Building className="w-4 h-4 text-[#C9A961] shrink-0" />
+                    <span>{selectedMember.collegeOrCompany}</span>
+                  </div>
+                )}
+
+              {selectedMember.department && (
+                <div className="flex items-center gap-2 text-xs text-[#8E9DAE]">
                   <GraduationCap className="w-4 h-4 text-[#C9A961] shrink-0" />
                   <span>{selectedMember.department}</span>
                 </div>
               )}
 
-              {(selectedMember.linkedin || selectedMember.instagram) && (
-                <div className="flex items-center gap-4 pt-2 text-xs font-nav uppercase tracking-[0.1em]">
-                  {selectedMember.linkedin && (
-                    <a
-                      href={selectedMember.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#C9A961] hover:text-[#A88842]"
-                    >
-                      LinkedIn →
-                    </a>
-                  )}
-                  {selectedMember.instagram && (
-                    <a
-                      href={selectedMember.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#C9A961] hover:text-[#A88842]"
-                    >
-                      Instagram →
-                    </a>
-                  )}
+              {selectedMember.instagram && (
+                <div className="flex items-center gap-4 pt-1 text-xs font-nav uppercase tracking-[0.1em]">
+                  <a
+                    href={selectedMember.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#C9A961] hover:text-[#A88842]"
+                  >
+                    Instagram →
+                  </a>
                 </div>
               )}
 

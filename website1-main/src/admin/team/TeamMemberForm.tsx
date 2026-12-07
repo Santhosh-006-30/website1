@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Save, Upload, User, Award, FileText, 
-  Building, Droplet 
+  Building, Droplet, Briefcase, Mail 
 } from 'lucide-react';
 import { adminGetTeamMember, adminCreateTeamMember, adminUpdateTeamMember } from '../../services/team';
 import { uploadImage } from '../../services/storage';
@@ -43,7 +43,9 @@ export const TeamMemberForm: React.FC = () => {
     letter_image_url: '',
     term: '2026–27',
     college_company: '',
+    profession: '',
     blood_group: '',
+    email: '',
     is_executive: true,
     display_order: 0,
     show_on_home: false,
@@ -66,7 +68,9 @@ export const TeamMemberForm: React.FC = () => {
           letter_image_url: member.letter_image_url || '',
           term: member.term || '2026–27',
           college_company: member.college_company || '',
+          profession: member.profession || '',
           blood_group: member.blood_group || '',
+          email: member.email || '',
           is_executive: member.is_executive,
           display_order: member.display_order || 0,
           show_on_home: Boolean(member.show_on_home),
@@ -142,9 +146,11 @@ export const TeamMemberForm: React.FC = () => {
         bio: formData.bio.trim() || null,
         profile_image_url: formData.profile_image_url.trim() || null,
         letter_image_url: formData.letter_image_url.trim() || null,
-        term: formData.term.trim() || '2024-25',
+        term: formData.term.trim() || '2026–27',
         college_company: formData.college_company.trim() || null,
+        profession: formData.profession.trim() || null,
         blood_group: formData.blood_group.trim() || null,
+        email: formData.email.trim() || null,
         is_executive: formData.is_executive,
         display_order: Number(formData.display_order) || 0,
         show_on_home: formData.show_on_home,
@@ -362,8 +368,22 @@ export const TeamMemberForm: React.FC = () => {
               </div>
             </div>
 
-            {/* College / Company & Blood Group */}
+            {/* Profession, College / Company, Email & Blood Group */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Briefcase className="w-3.5 h-3.5 text-[#D7B65A]" />
+                  Profession / Role
+                </label>
+                <input
+                  type="text"
+                  value={formData.profession}
+                  onChange={(e) => setFormData({ ...formData, profession: e.target.value })}
+                  placeholder="e.g. Software Engineer / Student"
+                  className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60"
+                />
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
                   <Building className="w-3.5 h-3.5 text-slate-400" />
@@ -373,7 +393,21 @@ export const TeamMemberForm: React.FC = () => {
                   type="text"
                   value={formData.college_company}
                   onChange={(e) => setFormData({ ...formData, college_company: e.target.value })}
-                  placeholder="e.g. Sri Sairam Institute of Technology"
+                  placeholder="e.g. SNS College of Technology"
+                  className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5 flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5 text-[#D7B65A]" />
+                  Email ID
+                </label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="member@example.com"
                   className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60"
                 />
               </div>
@@ -387,7 +421,7 @@ export const TeamMemberForm: React.FC = () => {
                   type="text"
                   value={formData.blood_group}
                   onChange={(e) => setFormData({ ...formData, blood_group: e.target.value })}
-                  placeholder="e.g. O+, B+, A+"
+                  placeholder="e.g. O+ve, B+ve, A+ve"
                   className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60"
                 />
               </div>

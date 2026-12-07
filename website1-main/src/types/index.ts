@@ -113,8 +113,10 @@ export type TeamMember = {
   letterImage?: string;
   bio?: string;
   collegeOrCompany?: string;
+  profession?: string;
   department?: string;
   bloodGroup?: string;
+  email?: string;
   isExecutive?: boolean;
   showOnHome?: boolean;
   homeOrder?: number;
