@@ -172,16 +172,6 @@ export const TeamPage: React.FC = () => {
                 {member.name.slice(0, 2).toUpperCase()}
               </div>
             )}
-
-            {member.bloodGroup && (
-              <span
-                title={`Blood Group: ${member.bloodGroup}`}
-                className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 bg-[#07111F]/88 backdrop-blur-sm border border-rose-400/35 text-[11px] font-nav font-semibold tracking-wider text-rose-200"
-              >
-                <Droplet className="w-3 h-3 text-rose-400 shrink-0" />
-                <span>{member.bloodGroup}</span>
-              </span>
-            )}
           </div>
 
           <div className="p-5 space-y-2.5">
