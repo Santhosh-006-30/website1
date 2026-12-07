@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { 
   ArrowLeft, Save, Upload, User, Award, FileText, 
-  Building, Droplet, Briefcase, Mail 
+  Building, Droplet, Briefcase, Mail, Sparkles 
 } from 'lucide-react';
 import { adminGetTeamMember, adminCreateTeamMember, adminUpdateTeamMember } from '../../services/team';
 import { uploadImage } from '../../services/storage';
+import { createStudioPortraitFile, processExistingUrlToStudioFile } from '../services/portraitStudio';
 import { LoadingSpinner } from '../shared/LoadingSpinner';
 import { showToast } from '../shared/Toast';
 
@@ -40,6 +41,8 @@ export const TeamMemberForm: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingProfile, setUploadingProfile] = useState(false);
+  const [studioStatus, setStudioStatus] = useState<string | null>(null);
+  const [autoStudioBg, setAutoStudioBg] = useState(true);
   const [uploadingLetter, setUploadingLetter] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -104,17 +107,64 @@ export const TeamMemberForm: React.FC = () => {
 
   const handleProfileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     setUploadingProfile(true);
+    setStudioStatus(null);
     try {
-      const result = await uploadImage('team-images', id || 'profiles', file);
+      let fileToUpload: File = file;
+      let usedStudioBg = false;
+
+      if (autoStudioBg) {
+        try {
+          fileToUpload = await createStudioPortraitFile(file, file.name, {
+            onStatus: setStudioStatus,
+          });
+          usedStudioBg = true;
+        } catch (studioErr: any) {
+          console.warn('Studio background processing failed, falling back to original image:', studioErr);
+          showToast.error(studioErr?.message || 'Could not auto-apply studio backdrop; uploading original photo.');
+        }
+      }
+
+      setStudioStatus('Uploading portrait...');
+      const result = await uploadImage('team-images', id || 'profiles', fileToUpload);
       setFormData((prev) => ({ ...prev, profile_image_url: result.url }));
-      showToast.success('Profile photo uploaded');
+      showToast.success(
+        usedStudioBg
+          ? 'Profile photo processed with Midnight Sapphire studio background'
+          : 'Profile photo uploaded',
+      );
     } catch (err: any) {
       showToast.error(err.message || 'Failed to upload photo');
     } finally {
       setUploadingProfile(false);
+      setStudioStatus(null);
+    }
+  };
+
+  const handleApplyStudioBg = async () => {
+    const currentUrl = formData.profile_image_url.trim();
+    if (!currentUrl || uploadingProfile) return;
+
+    setUploadingProfile(true);
+    setStudioStatus('Loading existing photo...');
+    try {
+      const studioFile = await processExistingUrlToStudioFile(
+        currentUrl,
+        formData.name || 'member',
+        { onStatus: setStudioStatus },
+      );
+      setStudioStatus('Uploading studio portrait...');
+      const result = await uploadImage('team-images', id || 'profiles', studioFile);
+      setFormData((prev) => ({ ...prev, profile_image_url: result.url }));
+      showToast.success('Midnight Sapphire studio background applied — click Save Changes to keep it');
+    } catch (err: any) {
+      showToast.error(err.message || 'Failed to apply studio background');
+    } finally {
+      setUploadingProfile(false);
+      setStudioStatus(null);
     }
   };
 
@@ -237,33 +287,63 @@ export const TeamMemberForm: React.FC = () => {
           <div className="glass-panel p-6 rounded-2xl border border-white/10 bg-[#0c192e]/60 space-y-4 text-center">
             <h2 className="text-sm font-semibold text-white">Profile Photo</h2>
 
-            <div className="mx-auto w-32 h-32 rounded-2xl overflow-hidden border border-white/10 bg-[#07111F]/80 flex items-center justify-center relative group">
+            <div className="mx-auto w-32 h-32 rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-b from-[#0D2140] via-[#09182F] to-[#061021] flex items-center justify-center relative group">
               {formData.profile_image_url ? (
                 <img
                   src={formData.profile_image_url}
                   alt="Profile"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-top"
                 />
               ) : (
                 <User className="w-12 h-12 text-slate-500" />
               )}
             </div>
 
-            <div>
-              <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer transition-colors">
-                <Upload className="w-3.5 h-3.5" />
-                <span>{formData.profile_image_url ? 'Change Photo' : 'Upload Photo'}</span>
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{formData.profile_image_url ? 'Change Photo' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleProfileUpload}
+                    disabled={uploadingProfile}
+                    className="sr-only"
+                  />
+                </label>
+
+                {formData.profile_image_url && (
+                  <button
+                    type="button"
+                    onClick={handleApplyStudioBg}
+                    disabled={uploadingProfile}
+                    title="Replace photo background with Midnight Sapphire studio backdrop"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#D7B65A]/15 hover:bg-[#D7B65A]/25 border border-[#D7B65A]/35 text-xs font-semibold text-[#D7B65A] disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Studio BG</span>
+                  </button>
+                )}
+              </div>
+
+              <label className="inline-flex items-center justify-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
                 <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handleProfileUpload}
+                  type="checkbox"
+                  checked={autoStudioBg}
+                  onChange={(e) => setAutoStudioBg(e.target.checked)}
                   disabled={uploadingProfile}
-                  className="sr-only"
+                  className="w-3.5 h-3.5 accent-[#D7B65A] rounded"
                 />
+                <span>Auto Midnight Sapphire studio background</span>
               </label>
+
               {uploadingProfile && (
-                <div className="mt-2 flex justify-center">
+                <div className="flex flex-col items-center gap-1.5 pt-1">
                   <LoadingSpinner size="sm" />
+                  {studioStatus && (
+                    <p className="text-[11px] text-[#D7B65A] font-medium">{studioStatus}</p>
+                  )}
                 </div>
               )}
             </div>
