@@ -86,6 +86,11 @@ export interface Database {
         Insert: Omit<ContactSubmission, 'id' | 'status' | 'created_at' | 'updated_at'> & { status?: ContactSubmissionStatus };
         Update: Partial<Omit<ContactSubmission, 'id'>>;
       };
+      partners: {
+        Row: Partner;
+        Insert: Omit<Partner, 'id' | 'created_at' | 'updated_at'>;
+        Update: Partial<Omit<Partner, 'id'>>;
+      };
     };
     Functions: {
       is_admin: { Args: Record<never, never>; Returns: boolean };
@@ -397,7 +402,23 @@ export type AuditEntityType =
   | 'career'
   | 'meeting'
   | 'join_submission'
-  | 'contact_submission';
+  | 'contact_submission'
+  | 'partner';
+
+export type PartnerCategory = 'NGO' | 'Rotary & District' | 'Community Partner' | 'Club Partner';
+
+export interface Partner {
+  id: string;
+  name: string;
+  category: PartnerCategory;
+  logo_url: string | null;
+  storage_path: string | null;
+  website_url: string | null;
+  display_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
 
 export type JoinSubmissionRole = 'rotaractor' | 'volunteer' | 'partner' | 'guest';
 export type JoinSubmissionStatus = 'new' | 'reviewed' | 'accepted' | 'archived';

@@ -1,13 +1,13 @@
 import { supabase } from '../lib/supabase';
 
 // Allowed MIME types for image uploads
-const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 const MAX_PDF_SIZE_MB = 20;
 const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
 
-export type StorageBucket = 'event-images' | 'project-images' | 'gallery-images' | 'team-images' | 'meeting-minutes';
+export type StorageBucket = 'event-images' | 'project-images' | 'gallery-images' | 'team-images' | 'meeting-minutes' | 'partner-logos';
 
 export interface UploadResult {
   url: string;
@@ -35,7 +35,7 @@ function generateSafeStoragePath(
  */
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_TYPES.includes(file.type)) {
-    return `File type not allowed: ${file.type}. Please use JPG, PNG, or WEBP.`;
+    return `File type not allowed: ${file.type}. Please use JPG, PNG, WEBP, or SVG.`;
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_FILE_SIZE_MB} MB.`;

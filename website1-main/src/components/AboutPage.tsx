@@ -5,6 +5,7 @@ import { CLUB_INFO } from "../data/club";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { SEO } from "./SEO";
+import { PartnersMarquee } from "./PartnersMarquee";
 import { getCanonicalUrl } from "../config/site";
 
 const AVENUES = [
@@ -45,45 +46,6 @@ const IMPACT_FIGURES = [
   { value: "50+", label: "Community Projects" },
   { value: "100+", label: "Active Volunteers" },
   { value: "5,000+", label: "Lives Touched" },
-];
-
-const PARTNERS = [
-  {
-    name: "Rotary Club of Coimbatore Texcity",
-    role: "Sponsor and charter club",
-  },
-  {
-    name: "Rotaract District 3206",
-    role: "District organization",
-  },
-  {
-    name: "Rotaract Club of SNS College of Technology",
-    role: "Partner — DHEEMA",
-  },
-  {
-    name: "Rotaract Club of Coimbatore Unity",
-    role: "Partner — DHEEMA",
-  },
-  {
-    name: "Rotaract Club of Coimbatore Gaalaxy",
-    role: "Partner — MIND MATTERS",
-  },
-  {
-    name: "Rotaract Club of KAHE",
-    role: "Partner — FUSION",
-  },
-  {
-    name: "Coimbatore Eagles – New Life Sports Football Academy",
-    role: "Partner — Kids Football",
-  },
-  {
-    name: "Rotaract Club of HICAS",
-    role: "Partner — MIND MATTERS, LAYOUT",
-  },
-  {
-    name: "Rotaract Club of Madras Cosmos",
-    role: "Partner — MIND MATTERS",
-  },
 ];
 
 export const AboutPage: React.FC = () => {
@@ -370,35 +332,8 @@ export const AboutPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Partners */}
-        <section className="py-16 md:py-20">
-          <div className="site-container">
-            <div className="mb-10 space-y-2">
-              <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                Partners
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
-                Collaborating clubs &amp; organizations
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {PARTNERS.map((partner) => (
-                <div
-                  key={partner.name}
-                  className="lia-card p-6 space-y-2"
-                >
-                  <p className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#C9A961]">
-                    {partner.role}
-                  </p>
-                  <h3 className="font-display text-lg font-semibold text-[#F5F1E8]">
-                    {partner.name}
-                  </h3>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Partner NGOs & Collaborating Organizations (Continuous Moving Logo Strip) */}
+        <PartnersMarquee />
       </main>
 
       <Footer />
