@@ -49,7 +49,7 @@ export function getAssetUrl(imagePath?: string | null, fallback: string = '/asse
     return clean;
   }
   const normalized = clean.startsWith('/') ? clean : `/${clean}`;
-  return normalized.includes('?') ? normalized : `${normalized}?v=20261204`;
+  return normalized.includes('?') ? normalized : `${normalized}?v=20261207`;
 }
 
 /**

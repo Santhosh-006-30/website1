@@ -7,7 +7,7 @@ import { mapDbTeamMemberToPublic } from "../lib/publicQueries";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { SEO } from "./SEO";
-import { getCanonicalUrl } from "../config/site";
+import { getCanonicalUrl, getAssetUrl } from "../config/site";
 
 function normalizeName(s?: string) {
   return (s || "")
@@ -118,15 +118,18 @@ export const TeamPage: React.FC = () => {
       className="group lia-card-interactive flex flex-col justify-between cursor-pointer"
     >
       <div>
-        <div className="aspect-[4/3] w-full overflow-hidden bg-[#040812] border-b border-[rgba(245,241,232,0.12)]">
+        <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#0D2140] via-[#09182F] to-[#061021] border-b border-[rgba(245,241,232,0.12)]">
           {member.image ? (
-            <img
-              src={member.image}
-              alt={member.name}
-              loading="eager"
-              decoding="async"
-              className="w-full h-full object-cover object-top"
-            />
+            <>
+              <img
+                src={getAssetUrl(member.image, "")}
+                alt={member.name}
+                loading="eager"
+                decoding="async"
+                className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#081428]/75 to-transparent" />
+            </>
           ) : (
             <div className="w-full h-full flex items-center justify-center font-display text-2xl text-[#C9A961]">
               {member.name.slice(0, 2).toUpperCase()}
@@ -280,9 +283,9 @@ export const TeamPage: React.FC = () => {
 
             <div className="space-y-4">
               {selectedMember.image && (
-                <div className="w-36 h-36 bg-[#040812] border border-[rgba(245,241,232,0.12)] overflow-hidden">
+                <div className="w-36 h-36 bg-[#081428] border border-[rgba(201,169,97,0.35)] overflow-hidden">
                   <img
-                    src={selectedMember.image}
+                    src={getAssetUrl(selectedMember.image, "")}
                     alt={selectedMember.name}
                     className="w-full h-full object-cover object-top"
                   />

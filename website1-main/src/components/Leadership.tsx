@@ -4,6 +4,7 @@ import { TEAM_MEMBERS } from "../data/team";
 import type { TeamMember } from "../types";
 import { getPublishedTeamMembers } from "../services/team";
 import { mapDbTeamMemberToPublic, selectHomeLeadership } from "../lib/publicQueries";
+import { getAssetUrl } from "../config/site";
 import { Section } from "./Section";
 
 export const Leadership = () => {
@@ -52,17 +53,20 @@ export const Leadership = () => {
         {homeLeaders.map((member) => (
           <article
             key={member.id}
-            className="lia-card flex flex-col"
+            className="group lia-card-interactive flex flex-col"
           >
-            <div className="aspect-[4/3] w-full overflow-hidden bg-[#040812] border-b border-[rgba(245,241,232,0.12)]">
+            <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-b from-[#0D2140] via-[#09182F] to-[#061021] border-b border-[rgba(245,241,232,0.12)]">
               {member.image ? (
-                <img
-                  src={member.image}
-                  alt={member.name}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top"
-                />
+                <>
+                  <img
+                    src={getAssetUrl(member.image, "")}
+                    alt={member.name}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#081428]/75 to-transparent" />
+                </>
               ) : (
                 <div className="w-full h-full flex items-center justify-center font-display text-2xl text-[#C9A961]">
                   {member.name.slice(0, 2).toUpperCase()}
