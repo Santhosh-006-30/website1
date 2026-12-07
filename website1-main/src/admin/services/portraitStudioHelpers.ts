@@ -8,6 +8,8 @@ interface ForegroundBounds {
   centerX: number;
   width: number;
   height: number;
+  touchesLeft: boolean;
+  touchesRight: boolean;
 }
 
 /**
@@ -78,6 +80,8 @@ function measureForegroundBounds(image: ImageBitmap): ForegroundBounds {
     centerX,
     width: Math.max(1, maxX - minX + 1),
     height: Math.max(1, maxY - minY + 1),
+    touchesLeft: minX <= 3,
+    touchesRight: maxX >= width - 4,
   };
 }
 
@@ -120,6 +124,43 @@ function paintMidnightSapphireBackdrop(ctx: CanvasRenderingContext2D, size: numb
 }
 
 /**
+ * Feather any cropped left/right photo borders on the isolated foreground layer
+ * so wide-shoulder portraits never show hard vertical sleeve cutoff lines.
+ */
+function featherClippedEdges(
+  source: ImageBitmap,
+  touchesLeft: boolean,
+  touchesRight: boolean,
+): HTMLCanvasElement | ImageBitmap {
+  if (!touchesLeft && !touchesRight) {
+    return source;
+  }
+
+  const fgCanvas = document.createElement('canvas');
+  fgCanvas.width = source.width;
+  fgCanvas.height = source.height;
+  const fgCtx = fgCanvas.getContext('2d');
+  if (!fgCtx) {
+    return source;
+  }
+
+  fgCtx.drawImage(source, 0, 0);
+  fgCtx.globalCompositeOperation = 'destination-in';
+
+  const featherRatio = Math.min(0.12, Math.max(18 / source.width, 0.045));
+  const maskGradient = fgCtx.createLinearGradient(0, 0, source.width, 0);
+  maskGradient.addColorStop(0, touchesLeft ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+  maskGradient.addColorStop(featherRatio, 'rgba(0,0,0,1)');
+  maskGradient.addColorStop(1 - featherRatio, 'rgba(0,0,0,1)');
+  maskGradient.addColorStop(1, touchesRight ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,1)');
+
+  fgCtx.fillStyle = maskGradient;
+  fgCtx.fillRect(0, 0, source.width, source.height);
+
+  return fgCanvas;
+}
+
+/**
  * Composite a transparent foreground person cutout onto an 800x800 Midnight Sapphire studio portrait.
  */
 export async function composeStudioBackdropAndPerson(
@@ -147,7 +188,8 @@ export async function composeStudioBackdropAndPerson(
     const effectiveSubjectHeight = isTallFullOrWaistShot ? bounds.height * 0.78 : bounds.height;
 
     const scaleByHeight = availableHeight / effectiveSubjectHeight;
-    const scaleByWidth = (size * 0.84) / bounds.width;
+    const maxWidthFactor = bounds.touchesLeft && bounds.touchesRight ? 1.0 : 0.88;
+    const scaleByWidth = (size * maxWidthFactor) / bounds.width;
     const scale = Math.min(scaleByHeight, scaleByWidth);
 
     const drawWidth = bitmap.width * scale;
@@ -162,9 +204,14 @@ export async function composeStudioBackdropAndPerson(
         ? size - bounds.maxY * scale
         : topMargin - bounds.minY * scale;
 
+    // Feather only when a cropped sleeve edge ends inside the canvas frame
+    const leftStoppedInside = bounds.touchesLeft && destX > 2;
+    const rightStoppedInside = bounds.touchesRight && destX + drawWidth < size - 2;
+    const drawSource = featherClippedEdges(bitmap, leftStoppedInside, rightStoppedInside);
+
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, destX, destY, drawWidth, drawHeight);
+    ctx.drawImage(drawSource, destX, destY, drawWidth, drawHeight);
 
     // Subtle bottom vignette matching Leadership & Team cards
     const bottomVignette = ctx.createLinearGradient(0, size * 0.76, 0, size);
@@ -184,6 +231,87 @@ export async function composeStudioBackdropAndPerson(
         },
         'image/jpeg',
         0.92,
+      );
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
+/**
+ * Convert a MediaPipe floating-point confidence mask into a clean transparent foreground PNG
+ * with smoothstep edge refinement for reliable offline/self-hosted segmentation fallback.
+ */
+export async function buildForegroundPngFromConfidenceMask(
+  sourceBlob: Blob,
+  confidenceMask: Float32Array,
+  maskWidth: number,
+  maskHeight: number,
+): Promise<Blob> {
+  const bitmap = await createImageBitmap(sourceBlob);
+  try {
+    const width = bitmap.width;
+    const height = bitmap.height;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Could not initialize canvas context for mask composition.');
+    }
+
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const pixels = imgData.data;
+
+    // Sample bilinearly when mask dimensions differ from prepared image dimensions
+    const low = 0.22;
+    const high = 0.72;
+    const scaleX = maskWidth / width;
+    const scaleY = maskHeight / height;
+
+    for (let y = 0; y < height; y++) {
+      const sy = Math.min(maskHeight - 1, Math.max(0, y * scaleY));
+      const y0 = Math.floor(sy);
+      const y1 = Math.min(maskHeight - 1, y0 + 1);
+      const fy = sy - y0;
+
+      for (let x = 0; x < width; x++) {
+        const sx = Math.min(maskWidth - 1, Math.max(0, x * scaleX));
+        const x0 = Math.floor(sx);
+        const x1 = Math.min(maskWidth - 1, x0 + 1);
+        const fx = sx - x0;
+
+        const m00 = confidenceMask[y0 * maskWidth + x0] ?? 0;
+        const m10 = confidenceMask[y0 * maskWidth + x1] ?? 0;
+        const m01 = confidenceMask[y1 * maskWidth + x0] ?? 0;
+        const m11 = confidenceMask[y1 * maskWidth + x1] ?? 0;
+
+        const m0 = m00 + (m10 - m00) * fx;
+        const m1 = m01 + (m11 - m01) * fx;
+        const conf = m0 + (m1 - m0) * fy;
+
+        const t = Math.min(1, Math.max(0, (conf - low) / (high - low)));
+        const smoothAlpha = t * t * (3 - 2 * t);
+        const idx = (y * width + x) * 4;
+        pixels[idx + 3] = Math.round(smoothAlpha * 255);
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error('Failed to encode segmented foreground PNG.'));
+          }
+        },
+        'image/png',
+        1,
       );
     });
   } finally {

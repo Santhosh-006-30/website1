@@ -1,8 +1,14 @@
-import { ALLOWED_STUDIO_SIZE, composeStudioBackdropAndPerson } from './portraitStudioHelpers';
+import {
+  ALLOWED_STUDIO_SIZE,
+  buildForegroundPngFromConfidenceMask,
+  composeStudioBackdropAndPerson,
+} from './portraitStudioHelpers';
 
 export interface StudioProcessOptions {
   /** Progress status callback for admin UI feedback */
   onStatus?: (message: string) => void;
+  /** 'auto' uses high-res ISNet with MediaPipe fallback; 'local' uses self-hosted MediaPipe directly */
+  engine?: 'auto' | 'local';
 }
 
 const MAX_INFERENCE_DIMENSION = 1400;
@@ -51,25 +57,24 @@ async function prepareSourceBlob(source: Blob): Promise<Blob> {
 }
 
 /**
- * Remove the original background of an uploaded member portrait client-side,
- * center and frame the bust cleanly, and composite onto the LIA Midnight Sapphire
- * radial studio backdrop (800x800 JPG) matching the standardized club roster.
+ * Primary segmentation engine using @imgly/background-removal (ISNet high-resolution matte).
  */
-export async function createStudioPortraitFile(
-  source: File | Blob,
-  fileName = 'member-portrait.jpg',
-  options?: StudioProcessOptions,
-): Promise<File> {
-  const onStatus = options?.onStatus;
-  onStatus?.('Preparing portrait image...');
-  const preparedBlob = await prepareSourceBlob(source);
-
-  onStatus?.('Loading AI studio segmentation model...');
+async function segmentWithImgly(
+  preparedBlob: Blob,
+  onStatus?: (message: string) => void,
+): Promise<Blob> {
+  onStatus?.('Loading studio segmentation engine...');
   const { removeBackground } = await import('@imgly/background-removal');
 
-  const foregroundBlob = await removeBackground(preparedBlob, {
+  const fetchArgs: RequestInit =
+    typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+      ? { signal: AbortSignal.timeout(25000) }
+      : {};
+
+  return await removeBackground(preparedBlob, {
     model: 'isnet_quint8',
     device: 'cpu',
+    fetchArgs,
     output: {
       format: 'image/png',
       quality: 1,
@@ -83,14 +88,87 @@ export async function createStudioPortraitFile(
       }
     },
   });
+}
+
+/**
+ * Self-hosted fallback segmentation engine powered by MediaPipe Selfie Segmenter
+ * served directly from /mediapipe/ (works even when external model CDNs fail or time out).
+ */
+async function segmentWithLocalMediaPipe(
+  preparedBlob: Blob,
+  onStatus?: (message: string) => void,
+): Promise<Blob> {
+  onStatus?.('Switching to fast local studio engine...');
+  const { FilesetResolver, ImageSegmenter } = await import('@mediapipe/tasks-vision');
+
+  const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
+  const segmenter = await ImageSegmenter.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: '/mediapipe/selfie_segmenter.tflite',
+      delegate: 'CPU',
+    },
+    runningMode: 'IMAGE',
+    outputConfidenceMasks: true,
+    outputCategoryMask: false,
+  });
+
+  const bitmap = await createImageBitmap(preparedBlob);
+  try {
+    onStatus?.('Removing original background...');
+    const result = segmenter.segment(bitmap);
+    const masks = result.confidenceMasks;
+    if (!masks || masks.length === 0) {
+      throw new Error('Local segmentation did not return a foreground mask.');
+    }
+
+    // selfie_segmenter outputs foreground mask at index 0 (or 1 for 2-mask models; take person channel)
+    const fgMask = masks.length > 1 ? masks[1] : masks[0];
+    const conf = new Float32Array(fgMask.getAsFloat32Array());
+    const maskWidth = fgMask.width;
+    const maskHeight = fgMask.height;
+
+    result.close();
+    return await buildForegroundPngFromConfidenceMask(preparedBlob, conf, maskWidth, maskHeight);
+  } finally {
+    bitmap.close();
+    segmenter.close();
+  }
+}
+
+/**
+ * Remove the original background of an uploaded member portrait client-side,
+ * center and frame the bust cleanly, and composite onto the LIA Midnight Sapphire
+ * radial studio backdrop (800x800 JPG) matching the standardized club roster.
+ */
+export async function createStudioPortraitFile(
+  source: File | Blob,
+  fileName = 'member-portrait.jpg',
+  options?: StudioProcessOptions,
+): Promise<File> {
+  const onStatus = options?.onStatus;
+  onStatus?.('Preparing portrait image...');
+  const preparedBlob = await prepareSourceBlob(source);
+
+  let foregroundBlob: Blob;
+  if (options?.engine === 'local') {
+    foregroundBlob = await segmentWithLocalMediaPipe(preparedBlob, onStatus);
+  } else {
+    try {
+      foregroundBlob = await segmentWithImgly(preparedBlob, onStatus);
+    } catch (imglyErr) {
+      console.warn('Primary studio segmentation failed, using local MediaPipe fallback:', imglyErr);
+      foregroundBlob = await segmentWithLocalMediaPipe(preparedBlob, onStatus);
+    }
+  }
 
   onStatus?.('Applying Midnight Sapphire studio backdrop...');
   const studioBlob = await composeStudioBackdropAndPerson(foregroundBlob, ALLOWED_STUDIO_SIZE);
 
-  const safeBaseName = fileName
-    .replace(/\.[^.]+$/, '')
-    .replace(/[^a-zA-Z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'member';
+  const safeBaseName =
+    fileName
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-zA-Z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'member';
 
   return new File([studioBlob], `${safeBaseName}-studio.jpg`, {
     type: 'image/jpeg',

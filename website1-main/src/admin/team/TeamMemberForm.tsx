@@ -42,6 +42,7 @@ export const TeamMemberForm: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingProfile, setUploadingProfile] = useState(false);
   const [studioStatus, setStudioStatus] = useState<string | null>(null);
+  const [studioWarning, setStudioWarning] = useState<string | null>(null);
   const [autoStudioBg, setAutoStudioBg] = useState(true);
   const [uploadingLetter, setUploadingLetter] = useState(false);
 
@@ -112,6 +113,7 @@ export const TeamMemberForm: React.FC = () => {
 
     setUploadingProfile(true);
     setStudioStatus(null);
+    setStudioWarning(null);
     try {
       let fileToUpload: File = file;
       let usedStudioBg = false;
@@ -124,18 +126,20 @@ export const TeamMemberForm: React.FC = () => {
           usedStudioBg = true;
         } catch (studioErr: any) {
           console.warn('Studio background processing failed, falling back to original image:', studioErr);
-          showToast.error(studioErr?.message || 'Could not auto-apply studio backdrop; uploading original photo.');
+          const msg = studioErr?.message || 'Could not auto-apply studio backdrop.';
+          setStudioWarning(`${msg} Click "Studio BG" to retry.`);
+          showToast.error(msg);
         }
       }
 
       setStudioStatus('Uploading portrait...');
       const result = await uploadImage('team-images', id || 'profiles', fileToUpload);
       setFormData((prev) => ({ ...prev, profile_image_url: result.url }));
-      showToast.success(
-        usedStudioBg
-          ? 'Profile photo processed with Midnight Sapphire studio background'
-          : 'Profile photo uploaded',
-      );
+      if (usedStudioBg) {
+        showToast.success('Profile photo processed with Midnight Sapphire studio background');
+      } else if (!autoStudioBg) {
+        showToast.success('Profile photo uploaded');
+      }
     } catch (err: any) {
       showToast.error(err.message || 'Failed to upload photo');
     } finally {
@@ -150,6 +154,7 @@ export const TeamMemberForm: React.FC = () => {
 
     setUploadingProfile(true);
     setStudioStatus('Loading existing photo...');
+    setStudioWarning(null);
     try {
       const studioFile = await processExistingUrlToStudioFile(
         currentUrl,
@@ -161,7 +166,9 @@ export const TeamMemberForm: React.FC = () => {
       setFormData((prev) => ({ ...prev, profile_image_url: result.url }));
       showToast.success('Midnight Sapphire studio background applied — click Save Changes to keep it');
     } catch (err: any) {
-      showToast.error(err.message || 'Failed to apply studio background');
+      const msg = err.message || 'Failed to apply studio background';
+      setStudioWarning(msg);
+      showToast.error(msg);
     } finally {
       setUploadingProfile(false);
       setStudioStatus(null);
@@ -271,7 +278,7 @@ export const TeamMemberForm: React.FC = () => {
           </Link>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingProfile || uploadingLetter}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#D7B65A] to-[#B3933B] text-[#07111F] hover:brightness-110 shadow-lg shadow-[#D7B65A]/20 disabled:opacity-50 transition-all cursor-pointer"
           >
             {saving ? <LoadingSpinner size="sm" /> : <Save className="w-4 h-4" />}
@@ -345,6 +352,12 @@ export const TeamMemberForm: React.FC = () => {
                     <p className="text-[11px] text-[#D7B65A] font-medium">{studioStatus}</p>
                   )}
                 </div>
+              )}
+
+              {studioWarning && !uploadingProfile && (
+                <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2.5 py-1.5">
+                  {studioWarning}
+                </p>
               )}
             </div>
 
