@@ -25,6 +25,13 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+function normalizeExternalUrl(raw?: string | null): string | null {
+  const val = (raw || '').trim();
+  if (!val) return null;
+  if (/^https?:\/\//i.test(val) || val.startsWith('/')) return val;
+  return `https://${val}`;
+}
+
 export const TeamMemberForm: React.FC = () => {
   const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
@@ -156,8 +163,8 @@ export const TeamMemberForm: React.FC = () => {
         show_on_home: formData.show_on_home,
         home_order: Number(formData.home_order) || 0,
         published: formData.published,
-        instagram_url: formData.instagram_url.trim() || null,
-        linkedin_url: formData.linkedin_url.trim() || null,
+        instagram_url: normalizeExternalUrl(formData.instagram_url),
+        linkedin_url: normalizeExternalUrl(formData.linkedin_url),
       };
 
       if (isEdit && id) {
@@ -263,10 +270,10 @@ export const TeamMemberForm: React.FC = () => {
 
             <div>
               <input
-                type="url"
+                type="text"
                 value={formData.profile_image_url}
                 onChange={(e) => setFormData({ ...formData, profile_image_url: e.target.value })}
-                placeholder="Or paste image URL"
+                placeholder="Or paste /assets/... path or image URL"
                 className="w-full bg-[#07111F]/80 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60 text-center"
               />
             </div>
@@ -449,7 +456,7 @@ export const TeamMemberForm: React.FC = () => {
                   LinkedIn Profile
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={formData.linkedin_url}
                   onChange={(e) => setFormData({ ...formData, linkedin_url: e.target.value })}
                   placeholder="https://linkedin.com/in/..."
@@ -463,7 +470,7 @@ export const TeamMemberForm: React.FC = () => {
                   Instagram Profile
                 </label>
                 <input
-                  type="url"
+                  type="text"
                   value={formData.instagram_url}
                   onChange={(e) => setFormData({ ...formData, instagram_url: e.target.value })}
                   placeholder="https://instagram.com/..."

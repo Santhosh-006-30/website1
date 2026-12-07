@@ -290,7 +290,7 @@ export const MeetingForm: React.FC = () => {
                 Meeting Link (shown when Online / Hybrid)
               </label>
               <input
-                type="url"
+                type="text"
                 className={inputCls}
                 value={form.meeting_link}
                 onChange={(e) => setForm({ ...form, meeting_link: e.target.value })}
@@ -339,7 +339,7 @@ export const MeetingForm: React.FC = () => {
             </div>
 
             <input
-              type="url"
+              type="text"
               className={inputCls}
               value={form.minutes_file_url}
               onChange={(e) => setForm({ ...form, minutes_file_url: e.target.value })}

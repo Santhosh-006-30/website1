@@ -549,10 +549,10 @@ export const ProjectForm: React.FC = () => {
                 Or paste image URL
               </label>
               <input
-                type="url"
+                type="text"
                 value={formData.cover_image_url}
                 onChange={(e) => setFormData({ ...formData, cover_image_url: e.target.value })}
-                placeholder="https://..."
+                placeholder="/assets/... or https://..."
                 className="w-full bg-[#07111F]/80 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#D7B65A]/60"
               />
             </div>
@@ -578,7 +578,7 @@ export const ProjectForm: React.FC = () => {
                 Source URL
               </label>
               <input
-                type="url"
+                type="text"
                 value={formData.source_url}
                 onChange={(e) => setFormData({ ...formData, source_url: e.target.value })}
                 placeholder="https://..."

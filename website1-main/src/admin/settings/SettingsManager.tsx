@@ -296,7 +296,7 @@ export const SettingsManager: React.FC = () => {
               Instagram Page URL
             </label>
             <input
-              type="url"
+              type="text"
               value={settings.instagram_url ?? ''}
               onChange={(e) => handleFieldChange('instagram_url', e.target.value)}
               placeholder="https://www.instagram.com/rotaract.clubof.lia/"
@@ -324,7 +324,7 @@ export const SettingsManager: React.FC = () => {
               LinkedIn Page URL
             </label>
             <input
-              type="url"
+              type="text"
               value={settings.linkedin_url ?? ''}
               onChange={(e) => handleFieldChange('linkedin_url', e.target.value)}
               placeholder="https://www.linkedin.com/company/rotaract-club-of-lead-india-ahead/"

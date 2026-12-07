@@ -305,7 +305,7 @@ export const PartnersManager: React.FC = () => {
                 Website URL (Optional)
               </label>
               <input
-                type="url"
+                type="text"
                 value={form.website_url}
                 onChange={(e) => setForm((f) => ({ ...f, website_url: e.target.value }))}
                 placeholder="https://example.org"

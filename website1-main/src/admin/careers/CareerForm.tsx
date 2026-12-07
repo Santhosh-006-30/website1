@@ -677,7 +677,7 @@ export const CareerForm: React.FC = () => {
               <div className="relative">
                 <Globe className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="url"
+                  type="text"
                   value={formData.organization_website}
                   onChange={(e) =>
                     setFormData((p) => ({ ...p, organization_website: e.target.value }))
