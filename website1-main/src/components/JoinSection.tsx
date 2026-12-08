@@ -1,5 +1,5 @@
-import React, { useState, useId, useRef } from "react";
-import { Award, CheckCircle2, Handshake, HeartHandshake, Send, Users } from "lucide-react";
+import React, { useState, useId, useRef, useEffect } from "react";
+import { Award, CheckCircle2, Clock, Handshake, HeartHandshake, Send, ShieldCheck, Users } from "lucide-react";
 import { submitJoinApplication } from "../services/submissions";
 
 export type ApplicationType = "rotaractor" | "volunteer" | "partner" | "guest";
@@ -9,45 +9,71 @@ interface JoinRoleOption {
   badge: string;
   title: string;
   buttonLabel: string;
+  commitment: string;
   description: string;
+  perks: string[];
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const JOIN_ROLES: JoinRoleOption[] = [
   {
     id: "rotaractor",
-    badge: "Path 01",
+    badge: "Full Member",
     title: "Rotaractor",
-    buttonLabel: "Join as Rotaractor",
+    buttonLabel: "Select Rotaractor",
+    commitment: "Monthly meets & active avenues",
     description:
       "Become a chartered Rotaractor in District 3206, take up club avenues or board leadership, and join district assemblies.",
+    perks: [
+      "Official Rotary International District 3206 membership",
+      "Eligibility for Board & Avenue Chair leadership",
+      "Access to District Assemblies, RYLAs & fellowships",
+    ],
     icon: Award,
   },
   {
     id: "volunteer",
-    badge: "Path 02",
+    badge: "Field Crew",
     title: "Volunteer",
-    buttonLabel: "Join as Volunteer",
+    buttonLabel: "Select Volunteer",
+    commitment: "Flexible weekend drives",
     description:
       "Support community service drives, 5-A-Side kids football tournaments, Project DHEEMA camps, and campus outreach.",
+    perks: [
+      "Pick causes matching your schedule & weekends",
+      "Verified volunteering & service hour certificates",
+      "Priority invite for flagship camps & field drives",
+    ],
     icon: HeartHandshake,
   },
   {
     id: "partner",
-    badge: "Path 03",
+    badge: "Institution / NGO",
     title: "Partner & Collaborator",
-    buttonLabel: "Join as Partner",
+    buttonLabel: "Select Partner",
+    commitment: "Project-based MoUs",
     description:
       "Collaborate as an institution, Rotaract club, NGO, healthcare body, or sponsor on joint social impact initiatives.",
+    perks: [
+      "Co-branded event credits & marquee logo showcase",
+      "Direct secretariat coordination & impact reports",
+      "Access to 30+ active Coimbatore youth volunteers",
+    ],
     icon: Handshake,
   },
   {
     id: "guest",
-    badge: "Path 04",
+    badge: "First-Timer",
     title: "Guest & Fellow",
-    buttonLabel: "Join as Guest",
+    buttonLabel: "Select Guest",
+    commitment: "Zero-pressure intro visit",
     description:
       "Attend upcoming club fellowships, Mind Matters wellness sessions, and open workshops before formal enrollment.",
+    perks: [
+      "Join an upcoming session before deciding to enroll",
+      "Meet President Hariharan & Team MAAYON in person",
+      "No membership fee required for your first guest meet",
+    ],
     icon: Users,
   },
 ];
@@ -66,6 +92,12 @@ const INTEREST_OPTIONS = [
   "Professional Skills & Technology",
   "Youth Leadership & Governance",
   "Institutional & Club Partnerships",
+];
+
+const ONBOARDING_STEPS = [
+  "Submit your 60-second application below",
+  "Quick call from our Club Secretariat within 48 hrs",
+  "Join our next Coimbatore meet or live project drive",
 ];
 
 export function normalizeApplicationType(raw?: string | null): ApplicationType {
@@ -97,6 +129,8 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
 
   const [internalType, setInternalType] = useState<ApplicationType>(initialType);
   const selectedType = controlledType ?? internalType;
+  const activeRole = JOIN_ROLES.find((r) => r.id === selectedType) ?? JOIN_ROLES[0];
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -109,18 +143,33 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
+  useEffect(() => {
+    const handlePreselect = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ roleType?: ApplicationType; interest?: string }>).detail;
+      if (!detail) return;
+      if (detail.roleType) {
+        setInternalType(detail.roleType);
+        onTypeChange?.(detail.roleType);
+      }
+      if (detail.interest && INTEREST_OPTIONS.includes(detail.interest)) {
+        setFormData((prev) => ({ ...prev, interest: detail.interest! }));
+      }
+      setSubmitted(false);
+      setSubmitError("");
+      setTimeout(() => {
+        nameInputRef.current?.focus({ preventScroll: true });
+      }, 450);
+    };
+
+    window.addEventListener("lia:select-join", handlePreselect);
+    return () => window.removeEventListener("lia:select-join", handlePreselect);
+  }, [onTypeChange]);
+
   const handleSelectPath = (type: ApplicationType) => {
     setInternalType(type);
     setSubmitted(false);
     setSubmitError("");
     onTypeChange?.(type);
-
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    setTimeout(() => {
-      nameInputRef.current?.focus({ preventScroll: true });
-    }, 350);
   };
 
   const handleTypeDropdownChange = (type: ApplicationType) => {
@@ -157,93 +206,160 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
   const HeadingTag = variant === "page" ? "h1" : "h2";
 
   return (
-    <>
-      {/* Header Band */}
-      <section
-        id={variant === "home" ? "join" : undefined}
-        className={`scroll-mt-24 ${
-          variant === "home"
-            ? "lia-band py-16 md:py-24"
-            : "py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]"
-        }`}
-      >
-        <div className="site-container space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-4">
-              <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                Join Team LIA · Rotary Year 2026–27
-              </p>
-              <HeadingTag
-                className={`font-display font-semibold text-[#F5F1E8] leading-tight ${
-                  variant === "page" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl"
+    <section
+      id={variant === "home" ? "join" : undefined}
+      className={`scroll-mt-24 ${
+        variant === "home"
+          ? "lia-band py-16 md:py-24"
+          : "py-12 md:py-16 border-b border-[rgba(245,241,232,0.12)]"
+      }`}
+    >
+      <div className="site-container space-y-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-3 max-w-2xl">
+            <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+              Join Team LIA · Rotary Year 2026–27
+            </p>
+            <HeadingTag
+              className={`font-display font-semibold text-[#F5F1E8] leading-tight ${
+                variant === "page" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl"
+              }`}
+            >
+              Ready to <em className="italic font-normal">step in?</em>
+            </HeadingTag>
+            <p className="text-base text-[#8E9DAE] leading-relaxed">
+              Choose how you&apos;d like to start and send your details below — no long paperwork,
+              just a quick conversation with our team.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#A5B4C7]">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#C9A961]" />
+              Under 60 sec
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#C9A961]" />
+              Reply in 48 hours
+            </span>
+          </div>
+        </div>
+
+        {/* Compact Role Switcher Bar */}
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+          role="tablist"
+          aria-label="Membership Roles"
+        >
+          {JOIN_ROLES.map((role) => {
+            const Icon = role.icon;
+            const isSelected = selectedType === role.id;
+
+            return (
+              <button
+                key={role.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => handleSelectPath(role.id)}
+                className={`p-4 text-left border transition-all cursor-pointer flex items-center gap-3 ${
+                  isSelected
+                    ? "bg-gradient-to-r from-[#D7B65A] to-[#C29C42] border-[#E4C77B] text-[#07111F] shadow-lg shadow-[#C9A961]/15"
+                    : "bg-[#09182F]/80 border-[rgba(245,241,232,0.14)] text-[#F5F1E8] hover:border-[#C9A961]/60 hover:bg-[#102446]"
                 }`}
               >
-                Your next chapter <em className="italic font-normal">starts here</em>
-              </HeadingTag>
-              <p className="text-base text-[#8E9DAE] leading-relaxed">
-                Choose how you would like to participate in the Rotaract Club of Lead India Ahead —
-                as a Rotaractor, Volunteer, Institutional Partner, or Guest Fellow — and complete
-                your expression of interest below.
-              </p>
-            </div>
-          </div>
-
-          {/* Role Cards — Each with its own dedicated Join button */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-            {JOIN_ROLES.map((role) => {
-              const Icon = role.icon;
-              const isSelected = selectedType === role.id;
-
-              return (
-                <article
-                  key={role.id}
-                  className={`p-6 sm:p-7 flex flex-col justify-between transition-all ${
+                <span
+                  className={`w-9 h-9 shrink-0 flex items-center justify-center border ${
                     isSelected
-                      ? "lia-card border-[#E4C77B] ring-1 ring-[#C9A961]/40"
-                      : "lia-card-interactive"
+                      ? "bg-[#07111F] border-[#07111F] text-[#E4C77B]"
+                      : "bg-[#07111F]/70 border-[rgba(245,241,232,0.14)] text-[#C9A961]"
                   }`}
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                        {role.badge}
-                      </span>
-                      <Icon className="w-5 h-5 text-[#E4C77B]" />
-                    </div>
+                  <Icon className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <span
+                    className={`block font-nav text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                      isSelected ? "text-[#07111F]/75" : "text-[#C9A961]"
+                    }`}
+                  >
+                    {role.badge}
+                  </span>
+                  <span className="block font-display text-base sm:text-lg font-semibold truncate">
+                    {role.title}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
 
-                    <h3 className="font-display text-2xl font-semibold text-[#F5F1E8]">
-                      {role.title}
-                    </h3>
+        {/* Guided Split Funnel: Path Perks + Onboarding Steps + Application Form */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Selected Role Value & Onboarding Roadmap */}
+          <aside className="lg:col-span-4 space-y-5">
+            <div className="lia-card p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(245,241,232,0.12)]">
+                <div>
+                  <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                    Selected Path
+                  </p>
+                  <h3 className="font-display text-2xl font-semibold text-[#F5F1E8]">
+                    {activeRole.title}
+                  </h3>
+                </div>
+                <activeRole.icon className="w-5 h-5 text-[#E4C77B] shrink-0" />
+              </div>
 
-                    <p className="text-sm text-[#8E9DAE] leading-relaxed">
-                      {role.description}
-                    </p>
-                  </div>
+              <p className="text-sm text-[#9DB0C4] leading-relaxed">{activeRole.description}</p>
 
-                  <div className="pt-6">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectPath(role.id)}
-                      className={`w-full py-3 px-4 text-xs cursor-pointer transition-all ${
-                        isSelected ? "lia-btn-solid" : "lia-btn-outline"
-                      }`}
-                    >
-                      {role.buttonLabel}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+              <div className="bg-[#07111F]/70 border border-[rgba(245,241,232,0.1)] px-3.5 py-2.5">
+                <p className="font-nav text-[10px] uppercase tracking-[0.12em] text-[#C9A961]">
+                  Typical Commitment
+                </p>
+                <p className="text-xs text-[#F5F1E8] mt-0.5">{activeRole.commitment}</p>
+              </div>
 
-          {/* Full Application Form */}
+              <div className="space-y-2.5 pt-1">
+                <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                  What You Get
+                </p>
+                <ul className="space-y-2">
+                  {activeRole.perks.map((perk) => (
+                    <li key={perk} className="flex items-start gap-2 text-xs text-[#DDE5EF]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#C9A961] shrink-0 mt-0.5" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="lia-card p-6 space-y-3">
+              <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                What Happens Next
+              </p>
+              <ol className="space-y-2.5">
+                {ONBOARDING_STEPS.map((step, i) => (
+                  <li key={step} className="flex items-start gap-2.5 text-xs text-[#9DB0C4]">
+                    <span className="w-5 h-5 shrink-0 bg-[#152A4A] border border-[#C9A961]/40 text-[#E4C77B] font-nav text-[10px] font-semibold flex items-center justify-center">
+                      {i + 1}
+                    </span>
+                    <span className="pt-0.5">{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </aside>
+
+          {/* Right: Application Form */}
           <div
             ref={formRef}
             id="join-application-form"
-            className="scroll-mt-28 w-full lia-card p-6 sm:p-10"
+            className="lg:col-span-8 scroll-mt-28 w-full lia-card p-6 sm:p-8"
           >
             {submitted ? (
-              <div className="py-8 space-y-4">
+              <div className="py-10 space-y-4">
                 <div className="flex items-center gap-3 text-[#C9A961]">
                   <CheckCircle2 className="w-6 h-6" />
                   <h3 className="font-display text-2xl font-semibold text-[#F5F1E8]">
@@ -276,7 +392,7 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-1 pb-4 border-b border-[rgba(245,241,232,0.12)]">
                   <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                    Membership, Volunteer &amp; Partner Application
+                    Direct Application
                   </p>
                   <h3 className="font-display text-2xl font-semibold text-[#F5F1E8]">
                     Join as {ROLE_LABELS[selectedType]}
@@ -449,7 +565,7 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
             )}
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 };
