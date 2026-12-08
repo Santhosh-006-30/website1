@@ -138,38 +138,6 @@
     border-bottom: 1px solid rgba(245, 241, 232, 0.12);
   }
 
-  .lia-tile-contrast {
-    background: linear-gradient(
-      155deg,
-      #FBF8F1 0%,
-      #F3EBDC 58%,
-      #EAE0CC 100%
-    );
-    border: 1px solid rgba(212, 180, 108, 0.55);
-    box-shadow:
-      0 14px 30px -12px rgba(2, 8, 20, 0.62),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    transition:
-      background 0.35s var(--lia-ease),
-      border-color 0.32s var(--lia-ease),
-      box-shadow 0.4s var(--lia-ease),
-      transform 0.4s var(--lia-ease);
-  }
-  .lia-tile-contrast:hover {
-    transform: translateY(-5px);
-    background: linear-gradient(
-      155deg,
-      #FFFDF9 0%,
-      #F7F0E2 58%,
-      #EFE4CE 100%
-    );
-    border-color: rgba(228, 199, 123, 0.95);
-    box-shadow:
-      0 22px 44px -14px rgba(2, 8, 20, 0.85),
-      0 0 0 1px rgba(228, 199, 123, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
-  }
-
   .lia-link {
     color: #D7B86E;
     transition: color 0.18s ease;
