@@ -1,134 +1,192 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
-  Award,
+  Briefcase,
+  Camera,
   CheckCircle2,
   Compass,
-  HeartHandshake,
-  Lightbulb,
-  Users,
+  Mic,
+  RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import { Section } from "./Section";
 import { getAssetUrl } from "../config/site";
 import type { ApplicationType } from "./JoinSection";
 
-interface AvenueSpotlight {
+interface BeyondClubExperience {
   id: string;
   index: string;
-  shortLabel: string;
-  tagline: string;
-  title: string;
-  summary: string;
+  vibeTag: string;
+  tabTitle: string;
+  headline: string;
+  personaBadge: string;
+  hookText: string;
   image: string;
   imageAlt: string;
-  highlights: string[];
-  exploreLabel: string;
-  exploreTo: string;
+  perksOutsideClub: string[];
+  first30Days: { step: string; detail: string }[];
   recommendedRole: ApplicationType;
   recommendedInterest: string;
+  ctaLabel: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const AVENUES: AvenueSpotlight[] = [
+const EXPERIENCES: BeyondClubExperience[] = [
   {
-    id: "dheema",
+    id: "fellowship",
     index: "01",
-    shortLabel: "Public Health & DHEEMA",
-    tagline: "Flagship Health Mission",
-    title: "Lead real awareness & campus health camps",
-    summary:
-      "Through Project DHEEMA and community wellness drives, you organize sanitary hygiene workshops, blood donation drives, and stigma-breaking sessions across Coimbatore colleges and schools.",
-    image: "/assets/events/dheema.jpg",
-    imageAlt: "Rotaract LIA members leading Project DHEEMA community awareness",
-    highlights: [
-      "Hands-on camp planning & medical partner coordination",
-      "Verified community service hours & project certificates",
-      "Direct grassroots outreach across schools & neighbourhoods",
+    vibeTag: "Beyond Meetings",
+    tabTitle: "Turf Nights, Treks & True Circle",
+    headline: "Your third place for chai runs, floodlight turf & weekend escapes",
+    personaBadge: "The Weekend Crew",
+    hookText:
+      "Forget stiff suit-and-tie formality. Outside club hours, LIA is your Coimbatore crew for 5-A-Side floodlight football, acoustic music jams, Mind Matters chill circles, and Valparai weekend treks.",
+    image: "/assets/events/fusion.jpg",
+    imageAlt: "Friends enjoying fellowship outings and travel beyond regular meetings",
+    perksOutsideClub: [
+      "Bi-weekly informal hangouts across campuses (SNS, KAHE, HICAS & city)",
+      "Floodlight turf matches, game evenings & open-air wellness circles",
+      "Real cross-college friendships that last long after graduation",
     ],
-    exploreLabel: "Explore Flagships",
-    exploreTo: "/flagships",
-    recommendedRole: "rotaractor",
-    recommendedInterest: "Public Health Awareness (DHEEMA)",
+    first30Days: [
+      { step: "Week 1", detail: "Drop into a casual evening fellowship as a Guest" },
+      { step: "Week 2", detail: "Join the weekend turf & chai meetup" },
+      { step: "Week 4", detail: "Co-host your first campus icebreaker" },
+    ],
+    recommendedRole: "guest",
+    recommendedInterest: "Youth Sports & Athletic Events",
+    ctaLabel: "Try a Guest Meetup First",
     icon: Compass,
   },
   {
-    id: "sports",
+    id: "studio",
     index: "02",
-    shortLabel: "Kids Football & Service",
-    tagline: "Grassroots Youth Impact",
-    title: "Coach, host tournaments & serve communities",
-    summary:
-      "From the 5-A-Side Kids Football Tournament with Coimbatore Eagles to Nalaya Vidiyal orphanages and shelter drives, turn weekends into energetic teamwork that changes young lives.",
-    image: "/assets/events/football.jpg",
-    imageAlt: "Coimbatore Eagles kids football initiative supported by Rotaract LIA",
-    highlights: [
-      "Weekend volunteering options without heavy weekday load",
-      "Partner directly with grassroots academies & local NGOs",
-      "Field logistics, event hosting & youth mentorship",
+    vibeTag: "Create & Ship",
+    tabTitle: "Media Lab, Design & Tech Builds",
+    headline: "Turn weekends into real reels, UI builds & design portfolio drops",
+    personaBadge: "The Creative & Tech Builder",
+    hookText:
+      "Want live proof of skill instead of dummy college assignments? Shoot DSLR aftermovies, craft viral reels, design brand systems, or ship real web tools used by thousands across District 3206.",
+    image: "/assets/events/layout.jpg",
+    imageAlt: "Hands-on product design, UI layout wireframes and creative collaboration",
+    perksOutsideClub: [
+      "Own real photography, video editing, Canva/Figma & web engineering",
+      "Build live portfolio case studies recruiters can actually click",
+      "Learn side-by-side with senior designers, filmmakers & developers",
     ],
-    exploreLabel: "View Service Projects",
-    exploreTo: "/projects",
-    recommendedRole: "volunteer",
-    recommendedInterest: "Youth Sports & Athletic Events",
-    icon: HeartHandshake,
+    first30Days: [
+      { step: "Week 1", detail: "Pick your creative/tech track with Sec. Communication" },
+      { step: "Week 2", detail: "Shoot or design a live campaign drop" },
+      { step: "Week 4", detail: "Lead media or web release for a flagship event" },
+    ],
+    recommendedRole: "rotaractor",
+    recommendedInterest: "Professional Skills & Technology",
+    ctaLabel: "Join the Creator & Tech Core",
+    icon: Camera,
   },
   {
-    id: "leadership",
+    id: "careers",
     index: "03",
-    shortLabel: "Leadership & District 3206",
-    tagline: "Governance & Stage",
-    title: "Lead teams across Rotary District 3206",
-    summary:
-      "Step into club avenues, organize the Annual Installation, represent LIA at District Assemblies, and build real-world confidence running teams, budgets, and stage events.",
-    image: "/assets/events/the-one.jpg",
-    imageAlt: "Rotaract LIA members at the 13th Installation Ceremony",
-    highlights: [
-      "Chartered Rotary International Rotaract membership",
-      "District-wide leadership & inter-club networking",
-      "Speak, anchor & lead 30+ committed peers in Team MAAYON",
+    vibeTag: "Career Accelerator",
+    tabTitle: "Founder Coffee, Mentors & Job Prep",
+    headline: "Skip awkward cold DMs — get mentored by engineers & founders",
+    personaBadge: "The Career Strategist",
+    hookText:
+      "Inside LIA you work alongside working software engineers, designers, HR leads, and entrepreneurs. Get honest resume teardowns, mock interviews, startup feedback, and referral guidance over coffee.",
+    image: "/assets/events/mind-matters.jpg",
+    imageAlt: "Students and young professionals collaborating during LIA career and wellness session",
+    perksOutsideClub: [
+      "1-on-1 resume reviews & mock interviews with industry alumni",
+      "Direct access to working professionals in tech, healthcare & business",
+      "Zero transactional networking — build trust by collaborating",
     ],
-    exploreLabel: "Meet 2026–27 Team",
-    exploreTo: "/team",
+    first30Days: [
+      { step: "Week 1", detail: "Pair with a senior mentor in your field" },
+      { step: "Week 2", detail: "Join an interactive career & portfolio clinic" },
+      { step: "Week 4", detail: "Moderate or co-host a speaker fireside chat" },
+    ],
+    recommendedRole: "rotaractor",
+    recommendedInterest: "Professional Skills & Technology",
+    ctaLabel: "Unlock Mentorship & Join",
+    icon: Briefcase,
+  },
+  {
+    id: "stage",
+    index: "04",
+    vibeTag: "Own The Room",
+    tabTitle: "Public Speaking, Hosting & Credentials",
+    headline: "Lose stage fear & earn credentials every recruiter respects",
+    personaBadge: "The Stage & Event Architect",
+    hookText:
+      "Command crowds of 300+ attendees, negotiate with real venues & sponsors, anchor district ceremonies, and graduate with audited leadership credentials that power MBA & placement interviews.",
+    image: "/assets/events/takeoff.jpg",
+    imageAlt: "Rotaract LIA leaders on stage at District 3206 ceremony",
+    perksOutsideClub: [
+      "Master public speaking, anchoring, sponsorship pitching & ops",
+      "Verified Rotary International leadership & event certificates",
+      "Network with 80+ partner clubs & NGOs across Tamil Nadu",
+    ],
+    first30Days: [
+      { step: "Week 1", detail: "Join behind-the-scenes on an active event crew" },
+      { step: "Week 2", detail: "Co-pitch partners or manage stage flow" },
+      { step: "Week 4", detail: "Step onto the mic or chair an event committee" },
+    ],
     recommendedRole: "rotaractor",
     recommendedInterest: "Youth Leadership & Governance",
-    icon: Users,
-  },
-  {
-    id: "skills",
-    index: "04",
-    shortLabel: "Mind Matters & Careers",
-    tagline: "Fellowship & Growth",
-    title: "Grow your skills, mind & professional circle",
-    summary:
-      "Join Mind Matters mental wellness circles, tech & career panels, creative media teams, and open fellowships alongside students and young professionals from top Coimbatore institutions.",
-    image: "/assets/events/mind-matters.jpg",
-    imageAlt: "Mind Matters wellness and skill fellowship session at Rotaract LIA",
-    highlights: [
-      "Attend an open fellowship first as a Guest Fellow",
-      "Build design, PR, tech & event-management portfolios",
-      "Cross-campus friendships with SNS, KAHE, HICAS & more",
-    ],
-    exploreLabel: "Browse Events",
-    exploreTo: "/events",
-    recommendedRole: "guest",
-    recommendedInterest: "Professional Skills & Technology",
-    icon: Lightbulb,
+    ctaLabel: "Claim Your Leadership Seat",
+    icon: Mic,
   },
 ];
 
-const CLUB_PROOF_METRICS = [
-  { value: "14+", label: "Years Active" },
-  { value: "30+", label: "Board Leaders" },
-  { value: "RI 3206", label: "Coimbatore" },
+const QUIZ_PROMPTS: {
+  id: "hobby" | "goal";
+  label: string;
+  options: { id: string; text: string; mapsTo: string }[];
+}[] = [
+  {
+    id: "hobby",
+    label: "1. What sounds best on a Sunday?",
+    options: [
+      { id: "turf", text: "Turf football, coffee & roadtrips", mapsTo: "fellowship" },
+      { id: "build", text: "Cameras, UI design & building tech", mapsTo: "studio" },
+      { id: "mentor", text: "Startup chats & career hacks", mapsTo: "careers" },
+      { id: "mic", text: "Hosting fests & taking the stage", mapsTo: "stage" },
+    ],
+  },
+  {
+    id: "goal",
+    label: "2. What do you want most this year?",
+    options: [
+      { id: "friends", text: "Real friends outside my campus", mapsTo: "fellowship" },
+      { id: "portfolio", text: "Live portfolio work", mapsTo: "studio" },
+      { id: "job", text: "Mentors & career edge", mapsTo: "careers" },
+      { id: "confidence", text: "Stage confidence & leadership", mapsTo: "stage" },
+    ],
+  },
 ];
 
 export const ActionBand = () => {
   const navigate = useNavigate();
-  const [activeId, setActiveId] = useState<string>(AVENUES[0].id);
-  const active = AVENUES.find((item) => item.id === activeId) ?? AVENUES[0];
+  const [activeId, setActiveId] = useState<string>("fellowship");
+  const [mode, setMode] = useState<"explore" | "quiz">("explore");
+  const [quizAnswers, setQuizAnswers] = useState<{ hobby?: string; goal?: string }>({});
 
-  const handleApplyWithAvenue = () => {
+  const matchedId = quizAnswers.goal || quizAnswers.hobby || activeId;
+  const active = EXPERIENCES.find((item) => item.id === matchedId) ?? EXPERIENCES[0];
+
+  const handleSelectQuiz = (stepId: "hobby" | "goal", optionId: string, mapsTo: string) => {
+    setQuizAnswers((prev) => ({ ...prev, [stepId]: mapsTo }));
+    setActiveId(mapsTo);
+    void optionId;
+  };
+
+  const handleResetQuiz = () => {
+    setQuizAnswers({});
+    setMode("explore");
+  };
+
+  const handleJoinNow = () => {
     const params = new URLSearchParams({
       type: active.recommendedRole,
       interest: active.recommendedInterest,
@@ -136,158 +194,258 @@ export const ActionBand = () => {
     navigate(`/join?${params.toString()}`);
   };
 
+  const quizMatchedComplete = Boolean(quizAnswers.hobby && quizAnswers.goal);
+
   return (
     <Section className="lia-band">
-      <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-2">
           <p className="font-nav text-xs font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-            Experience LIA
+            Beyond Regular Meetings
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
-            See what you&apos;ll <em className="italic font-normal">actually do</em>
+            Why people join LIA — <em className="italic font-normal">&amp; never want to leave</em>
           </h2>
         </div>
 
-        <p className="text-sm text-[#A5B4C7] max-w-md">
-          Pick an avenue below to preview real projects — or jump straight into joining with your
-          chosen interest pre-selected.
-        </p>
+        <div className="inline-flex bg-[#07111F]/90 border border-[rgba(245,241,232,0.16)] p-1 self-start lg:self-auto">
+          <button
+            type="button"
+            onClick={() => setMode("explore")}
+            className={`px-4 py-2 font-nav text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              mode === "explore"
+                ? "bg-[#C9A961] text-[#07111F]"
+                : "text-[#A5B4C7] hover:text-[#F5F1E8]"
+            }`}
+          >
+            Life Inside LIA
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("quiz")}
+            className={`px-4 py-2 font-nav text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              mode === "quiz"
+                ? "bg-[#C9A961] text-[#07111F]"
+                : "text-[#A5B4C7] hover:text-[#F5F1E8]"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>10-Sec Vibe Match</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left: Interactive Avenue Tabs + Credibility Metrics */}
+        {/* Left Column: Switchable Between Beyond-Club Tabs OR Interactive 10-Sec Vibe Quiz */}
         <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-          <div className="space-y-3" role="tablist" aria-label="Club Avenues">
-            {AVENUES.map((avenue) => {
-              const Icon = avenue.icon;
-              const isActive = avenue.id === active.id;
+          {mode === "explore" ? (
+            <div className="space-y-3" role="tablist" aria-label="Beyond Rotaract Experiences">
+              {EXPERIENCES.map((exp) => {
+                const Icon = exp.icon;
+                const isActive = exp.id === active.id;
 
-              return (
-                <button
-                  key={avenue.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveId(avenue.id)}
-                  className={`w-full text-left p-4 sm:p-5 border transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 ${
-                    isActive
-                      ? "bg-[#142D54] border-[#E4C77B] shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)]"
-                      : "bg-[#09182F]/80 border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]/55 hover:bg-[#0E2241]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span
-                      className={`w-10 h-10 shrink-0 flex items-center justify-center border transition-colors ${
-                        isActive
-                          ? "bg-[#C9A961] border-[#E4C77B] text-[#07111F]"
-                          : "bg-[#07111F] border-[rgba(245,241,232,0.16)] text-[#C9A961]"
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveId(exp.id)}
+                    className={`w-full text-left p-4 sm:p-5 border transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 ${
+                      isActive
+                        ? "bg-[#142D54] border-[#E4C77B] shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)]"
+                        : "bg-[#09182F]/80 border-[rgba(245,241,232,0.12)] hover:border-[#C9A961]/55 hover:bg-[#0E2241]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <span
+                        className={`w-10 h-10 shrink-0 flex items-center justify-center border transition-colors ${
+                          isActive
+                            ? "bg-[#C9A961] border-[#E4C77B] text-[#07111F]"
+                            : "bg-[#07111F] border-[rgba(245,241,232,0.16)] text-[#C9A961]"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+
+                      <div className="min-w-0">
+                        <span className="block font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                          {exp.index} · {exp.vibeTag}
+                        </span>
+                        <span className="block font-display text-lg font-semibold text-[#F5F1E8] truncate">
+                          {exp.tabTitle}
+                        </span>
+                      </div>
+                    </div>
+
+                    <ArrowRight
+                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+                        isActive ? "text-[#E4C77B] translate-x-0.5" : "text-[#6E7E91]"
                       }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </span>
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-[#09182F]/90 border border-[rgba(245,241,232,0.14)] p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between">
+              <div className="space-y-5">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(245,241,232,0.12)]">
+                  <div>
+                    <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                      Quick Fit Check
+                    </p>
+                    <h3 className="font-display text-xl font-semibold text-[#F5F1E8]">
+                      Discover your LIA crew
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleResetQuiz}
+                    title="Reset"
+                    className="p-2 border border-[rgba(245,241,232,0.14)] text-[#8E9DAE] hover:text-[#E4C77B] hover:border-[#C9A961] transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
-                    <div className="min-w-0">
-                      <span className="block font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                        {avenue.index} · {avenue.tagline}
-                      </span>
-                      <span className="block font-display text-lg font-semibold text-[#F5F1E8] truncate">
-                        {avenue.shortLabel}
-                      </span>
+                {QUIZ_PROMPTS.map((q) => (
+                  <div key={q.id} className="space-y-2.5">
+                    <p className="font-nav text-xs font-semibold text-[#F5F1E8]">{q.label}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {q.options.map((opt) => {
+                        const selected = quizAnswers[q.id] === opt.mapsTo;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleSelectQuiz(q.id, opt.id, opt.mapsTo)}
+                            className={`px-3 py-2.5 text-left text-xs border transition-all cursor-pointer ${
+                              selected
+                                ? "bg-[#C9A961] border-[#E4C77B] text-[#07111F] font-semibold"
+                                : "bg-[#07111F]/80 border-[rgba(245,241,232,0.14)] text-[#CBD5E1] hover:border-[#C9A961]/60 hover:text-[#F5F1E8]"
+                            }`}
+                          >
+                            {opt.text}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
-
-                  <ArrowRight
-                    className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
-                      isActive ? "text-[#E4C77B] translate-x-0.5" : "text-[#6E7E91]"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Club Credibility Proof Strip */}
-          <div className="grid grid-cols-3 gap-3 pt-2">
-            {CLUB_PROOF_METRICS.map((metric) => (
-              <div
-                key={metric.label}
-                className="bg-[#07111F]/80 border border-[rgba(245,241,232,0.12)] px-3 py-3 text-center"
-              >
-                <p className="font-display text-lg sm:text-xl font-semibold text-[#E4C77B]">
-                  {metric.value}
-                </p>
-                <p className="font-nav text-[10px] uppercase tracking-[0.1em] text-[#8E9DAE] mt-0.5">
-                  {metric.label}
-                </p>
+                ))}
               </div>
-            ))}
+
+              <div className="pt-3 border-t border-[rgba(245,241,232,0.12)] flex items-center justify-between text-xs text-[#9DB0C4]">
+                <span>
+                  {quizMatchedComplete
+                    ? `Matched: ${active.personaBadge}`
+                    : "Tap both answers to lock your personal 30-day plan →"}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Member Engagement Prompt Strip */}
+          <div className="bg-[#07111F]/85 border border-[rgba(245,241,232,0.14)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                Zero Pressure Intro
+              </p>
+              <p className="text-xs text-[#CBD5E1]">
+                Not ready to commit full-time? Start free as a Weekend Guest or Creator Crew.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMode(mode === "explore" ? "quiz" : "explore")}
+              className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4C77B] hover:underline cursor-pointer shrink-0"
+            >
+              {mode === "explore" ? "Try 10-Sec Vibe Match →" : "Browse All 4 Perks →"}
+            </button>
           </div>
         </div>
 
-        {/* Right: High-Contrast Warm Ivory Interactive Spotlight */}
+        {/* Right Column: High-Contrast Warm Ivory Spotlight Card with 30-Day Journey */}
         <div className="lg:col-span-7 lia-tile-contrast relative overflow-hidden flex flex-col justify-between">
           <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#9E7828] via-[#D8B45E] to-[#9E7828] z-10" />
 
           <div>
-            <div className="relative h-64 sm:h-72 lg:h-[340px] w-full overflow-hidden bg-[#0B1C36]">
+            <div className="relative h-64 sm:h-72 lg:h-[320px] w-full overflow-hidden bg-[#0B1C36]">
               <img
                 key={active.image}
                 src={getAssetUrl(active.image, "")}
                 alt={active.imageAlt}
                 loading="eager"
                 decoding="async"
-                className="w-full h-full object-cover object-[center_35%] transition-transform duration-700"
+                className="w-full h-full object-cover object-center transition-transform duration-700"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09172E]/85 via-[#09172E]/25 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09172E]/85 via-[#09172E]/20 to-transparent" />
               <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#07111F]/90 border border-[#C9A961]/55 font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E4C77B]">
-                  <Award className="w-3 h-3" />
-                  {active.tagline}
+                  <Sparkles className="w-3 h-3" />
+                  {quizMatchedComplete && mode === "quiz"
+                    ? `Your Match · ${active.personaBadge}`
+                    : active.personaBadge}
                 </span>
                 <span className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F1E8]/90">
-                  Avenue {active.index} of 04
+                  {active.vibeTag}
                 </span>
               </div>
             </div>
 
             <div className="p-6 sm:p-8 space-y-5">
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 max-w-3xl">
                 <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B1B34] leading-snug">
-                  {active.title}
+                  {active.headline}
                 </h3>
                 <p className="text-sm sm:text-[15px] text-[#394B65] leading-relaxed">
-                  {active.summary}
+                  {active.hookText}
                 </p>
               </div>
 
-              <ul className="space-y-2 pt-1">
-                {active.highlights.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm text-[#1E314D]">
-                    <CheckCircle2 className="w-4 h-4 text-[#9E7828] shrink-0 mt-0.5" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 pt-1">
+                <ul className="space-y-2">
+                  {active.perksOutsideClub.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm text-[#1E314D]">
+                      <CheckCircle2 className="w-4 h-4 text-[#9E7828] shrink-0 mt-0.5" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* Interactive First-30-Days Preview */}
+                <div className="bg-[#0B1B34]/[0.05] border border-[#0B1B34]/12 p-4 space-y-2.5">
+                  <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A6214]">
+                    Your First 30 Days in LIA
+                  </p>
+                  <div className="space-y-1.5">
+                    {active.first30Days.map((item) => (
+                      <div key={item.step} className="flex items-baseline gap-2.5 text-xs">
+                        <span className="font-nav font-semibold uppercase text-[#0B1B34] shrink-0 w-14">
+                          {item.step}
+                        </span>
+                        <span className="text-[#394B65]">{item.detail}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-[#0B1B34]/12 flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={handleApplyWithAvenue}
+              onClick={handleJoinNow}
               className="inline-flex items-center gap-2 px-5 py-3 bg-[#0B1B34] hover:bg-[#15315B] text-[#F5F1E8] font-nav text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
             >
-              <span>Join with this interest</span>
+              <span>{active.ctaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#E4C77B]" />
             </button>
 
-            <Link
-              to={active.exploreTo}
-              className="inline-flex items-center gap-1.5 font-nav text-xs font-semibold uppercase tracking-[0.12em] text-[#8A6214] hover:text-[#0B1B34] transition-colors"
-            >
-              <span>{active.exploreLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#6D521B]">
+              Pre-fills your Join application automatically
+            </span>
           </div>
         </div>
       </div>
