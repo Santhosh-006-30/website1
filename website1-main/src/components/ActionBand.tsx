@@ -229,7 +229,7 @@ export const ActionBand = () => {
           <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#9E7828] via-[#D8B45E] to-[#9E7828] z-10" />
 
           <div>
-            <div className="relative h-60 sm:h-72 lg:h-[300px] w-full overflow-hidden bg-[#0B1C36]">
+            <div className="relative h-64 sm:h-72 lg:h-[340px] w-full overflow-hidden bg-[#0B1C36]">
               <img
                 key={active.image}
                 src={getAssetUrl(active.image, "")}
