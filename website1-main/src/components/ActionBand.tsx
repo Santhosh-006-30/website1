@@ -402,11 +402,11 @@ export const ActionBand = () => {
             <LiaMiniGame onJoinClick={handleGameJoin} />
           </div>
         ) : (
-          <div className="lg:col-span-7 lia-tile-contrast relative overflow-hidden flex flex-col justify-between">
-          <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#9E7828] via-[#D8B45E] to-[#9E7828] z-10" />
+          <div className="lg:col-span-7 lia-card border-[rgba(228,199,123,0.45)] relative overflow-hidden flex flex-col justify-between shadow-[0_20px_48px_-16px_rgba(0,0,0,0.75)]">
+          <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#A68238] via-[#E4C77B] to-[#A68238] z-10" />
 
           <div>
-            <div className="relative h-64 sm:h-72 lg:h-[320px] w-full overflow-hidden bg-[#0B1C36]">
+            <div className="relative h-64 sm:h-72 lg:h-[320px] w-full overflow-hidden bg-[#0B1C36] border-b border-[rgba(245,241,232,0.12)]">
               <img
                 key={active.image}
                 src={getAssetUrl(active.image, "")}
@@ -431,10 +431,10 @@ export const ActionBand = () => {
 
             <div className="p-6 sm:p-8 space-y-5">
               <div className="space-y-2.5 max-w-3xl">
-                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B1B34] leading-snug">
+                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#F5F1E8] leading-snug">
                   {active.headline}
                 </h3>
-                <p className="text-sm sm:text-[15px] text-[#394B65] leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-[#9DB0C4] leading-relaxed">
                   {active.hookText}
                 </p>
               </div>
@@ -442,25 +442,25 @@ export const ActionBand = () => {
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 pt-1">
                 <ul className="space-y-2">
                   {active.perksOutsideClub.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5 text-sm text-[#1E314D]">
-                      <CheckCircle2 className="w-4 h-4 text-[#9E7828] shrink-0 mt-0.5" />
+                    <li key={point} className="flex items-start gap-2.5 text-sm text-[#DDE5EF]">
+                      <CheckCircle2 className="w-4 h-4 text-[#E4C77B] shrink-0 mt-0.5" />
                       <span>{point}</span>
                     </li>
                   ))}
                 </ul>
 
                 {/* Interactive First-30-Days Preview */}
-                <div className="bg-[#0B1B34]/[0.05] border border-[#0B1B34]/12 p-4 space-y-2.5">
-                  <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A6214]">
+                <div className="bg-[#07111F]/75 border border-[rgba(245,241,232,0.12)] p-4 space-y-2.5">
+                  <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
                     Your First 30 Days in LIA
                   </p>
                   <div className="space-y-1.5">
                     {active.first30Days.map((item) => (
                       <div key={item.step} className="flex items-baseline gap-2.5 text-xs">
-                        <span className="font-nav font-semibold uppercase text-[#0B1B34] shrink-0 w-14">
+                        <span className="font-nav font-semibold uppercase text-[#E4C77B] shrink-0 w-14">
                           {item.step}
                         </span>
-                        <span className="text-[#394B65]">{item.detail}</span>
+                        <span className="text-[#CBD5E1]">{item.detail}</span>
                       </div>
                     ))}
                   </div>
@@ -469,17 +469,17 @@ export const ActionBand = () => {
             </div>
           </div>
 
-          <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-[#0B1B34]/12 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-6 sm:px-8 pb-6 sm:pb-8 pt-4 border-t border-[rgba(245,241,232,0.12)] flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleJoinNow}
-              className="inline-flex items-center gap-2 px-5 py-3 bg-[#0B1B34] hover:bg-[#15315B] text-[#F5F1E8] font-nav text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer"
+              className="lia-btn-solid inline-flex items-center gap-2 px-5 py-3 text-xs cursor-pointer"
             >
               <span>{active.ctaLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#E4C77B]" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#6D521B]">
+            <span className="font-nav text-[11px] uppercase tracking-[0.1em] text-[#8E9DAE]">
               Pre-fills your Join application automatically
             </span>
           </div>
