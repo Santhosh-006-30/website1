@@ -9,10 +9,12 @@ import {
   Mic,
   RotateCcw,
   Sparkles,
+  Trophy,
 } from "lucide-react";
 import { Section } from "./Section";
 import { getAssetUrl } from "../config/site";
 import type { ApplicationType } from "./JoinSection";
+import { LiaMiniGame } from "./LiaMiniGame";
 
 interface BeyondClubExperience {
   id: string;
@@ -169,7 +171,7 @@ const QUIZ_PROMPTS: {
 export const ActionBand = () => {
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>("fellowship");
-  const [mode, setMode] = useState<"explore" | "quiz">("explore");
+  const [mode, setMode] = useState<"game" | "explore" | "quiz">("game");
   const [quizAnswers, setQuizAnswers] = useState<{ hobby?: string; goal?: string }>({});
 
   const matchedId = quizAnswers.goal || quizAnswers.hobby || activeId;
@@ -194,6 +196,16 @@ export const ActionBand = () => {
     navigate(`/join?${params.toString()}`);
   };
 
+  const handleGameJoin = (rankTitle: string) => {
+    const role: ApplicationType = rankTitle === "Club Explorer" ? "guest" : "rotaractor";
+    const interest =
+      rankTitle === "MAAYON MVP" || rankTitle === "Weekend Legend"
+        ? "Youth Sports & Athletic Events"
+        : active.recommendedInterest;
+    const params = new URLSearchParams({ type: role, interest });
+    navigate(`/join?${params.toString()}`);
+  };
+
   const quizMatchedComplete = Boolean(quizAnswers.hobby && quizAnswers.goal);
 
   return (
@@ -204,11 +216,23 @@ export const ActionBand = () => {
             Beyond Regular Meetings
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#F5F1E8]">
-            Why people join LIA — <em className="italic font-normal">&amp; never want to leave</em>
+            Play, explore &amp; <em className="italic font-normal">step inside LIA</em>
           </h2>
         </div>
 
-        <div className="inline-flex bg-[#07111F]/90 border border-[rgba(245,241,232,0.16)] p-1 self-start lg:self-auto">
+        <div className="inline-flex flex-wrap bg-[#07111F]/90 border border-[rgba(245,241,232,0.16)] p-1 self-start lg:self-auto">
+          <button
+            type="button"
+            onClick={() => setMode("game")}
+            className={`px-4 py-2 font-nav text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+              mode === "game"
+                ? "bg-[#C9A961] text-[#07111F]"
+                : "text-[#A5B4C7] hover:text-[#F5F1E8]"
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span>Play LIA Rush</span>
+          </button>
           <button
             type="button"
             onClick={() => setMode("explore")}
@@ -236,9 +260,9 @@ export const ActionBand = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column: Switchable Between Beyond-Club Tabs OR Interactive 10-Sec Vibe Quiz */}
+        {/* Left Column: Beyond-Club Tabs OR Interactive 10-Sec Vibe Quiz */}
         <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-          {mode === "explore" ? (
+          {mode !== "quiz" ? (
             <div className="space-y-3" role="tablist" aria-label="Beyond Rotaract Experiences">
               {EXPERIENCES.map((exp) => {
                 const Icon = exp.icon;
@@ -250,7 +274,12 @@ export const ActionBand = () => {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setActiveId(exp.id)}
+                    onClick={() => {
+                      setActiveId(exp.id);
+                      if (mode === "game") {
+                        setMode("explore");
+                      }
+                    }}
                     className={`w-full text-left p-4 sm:p-5 border transition-all duration-300 cursor-pointer flex items-center justify-between gap-4 ${
                       isActive
                         ? "bg-[#142D54] border-[#E4C77B] shadow-[0_12px_28px_-12px_rgba(0,0,0,0.6)]"
@@ -349,24 +378,31 @@ export const ActionBand = () => {
           <div className="bg-[#07111F]/85 border border-[rgba(245,241,232,0.14)] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
-                Zero Pressure Intro
+                Beyond Service Projects
               </p>
               <p className="text-xs text-[#CBD5E1]">
-                Not ready to commit full-time? Start free as a Weekend Guest or Creator Crew.
+                {mode === "game"
+                  ? "Score 240+ to unlock Weekend Legend rank — or click any left perk to preview."
+                  : "Start free as a Weekend Guest, Creator Crew, or Chai Circle member."}
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setMode(mode === "explore" ? "quiz" : "explore")}
+              onClick={() => setMode(mode === "game" ? "quiz" : "game")}
               className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4C77B] hover:underline cursor-pointer shrink-0"
             >
-              {mode === "explore" ? "Try 10-Sec Vibe Match →" : "Browse All 4 Perks →"}
+              {mode === "game" ? "Try 10-Sec Vibe Match →" : "Back to LIA Rush Game →"}
             </button>
           </div>
         </div>
 
-        {/* Right Column: High-Contrast Warm Ivory Spotlight Card with 30-Day Journey */}
-        <div className="lg:col-span-7 lia-tile-contrast relative overflow-hidden flex flex-col justify-between">
+        {/* Right Column: Live Arcade Mini-Game OR Warm Ivory Beyond-Club Spotlight */}
+        {mode === "game" ? (
+          <div className="lg:col-span-7">
+            <LiaMiniGame onJoinClick={handleGameJoin} />
+          </div>
+        ) : (
+          <div className="lg:col-span-7 lia-tile-contrast relative overflow-hidden flex flex-col justify-between">
           <span className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#9E7828] via-[#D8B45E] to-[#9E7828] z-10" />
 
           <div>
@@ -448,6 +484,7 @@ export const ActionBand = () => {
             </span>
           </div>
         </div>
+        )}
       </div>
     </Section>
   );
