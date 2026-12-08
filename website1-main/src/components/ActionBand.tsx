@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Award,
@@ -124,23 +124,16 @@ const CLUB_PROOF_METRICS = [
 ];
 
 export const ActionBand = () => {
+  const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>(AVENUES[0].id);
   const active = AVENUES.find((item) => item.id === activeId) ?? AVENUES[0];
 
   const handleApplyWithAvenue = () => {
-    window.dispatchEvent(
-      new CustomEvent("lia:select-join", {
-        detail: {
-          roleType: active.recommendedRole,
-          interest: active.recommendedInterest,
-        },
-      }),
-    );
-
-    const formEl = document.getElementById("join-application-form");
-    if (formEl) {
-      formEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    const params = new URLSearchParams({
+      type: active.recommendedRole,
+      interest: active.recommendedInterest,
+    });
+    navigate(`/join?${params.toString()}`);
   };
 
   return (

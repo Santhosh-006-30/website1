@@ -9,13 +9,16 @@ import { JoinSection, normalizeApplicationType, type ApplicationType } from "./J
 export const JoinPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const currentType = normalizeApplicationType(searchParams.get("type"));
+  const currentInterest = searchParams.get("interest");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const handleTypeChange = (type: ApplicationType) => {
-    setSearchParams({ type });
+    const next = new URLSearchParams(searchParams);
+    next.set("type", type);
+    setSearchParams(next);
   };
 
   return (
@@ -30,7 +33,9 @@ export const JoinPage: React.FC = () => {
 
       <main id="main-content" className="flex-grow pt-24 sm:pt-28 pb-20">
         <JoinSection
+          key={currentInterest || "default"}
           variant="page"
+          initialInterest={currentInterest}
           selectedType={currentType}
           onTypeChange={handleTypeChange}
         />
