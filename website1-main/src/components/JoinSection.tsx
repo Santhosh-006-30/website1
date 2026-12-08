@@ -233,7 +233,7 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
         </div>
 
         {variant === "home" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {JOIN_ROLES.map((role, index) => {
               const Icon = role.icon;
               const isPrimary = index === 0;
@@ -242,49 +242,37 @@ export const JoinSection: React.FC<JoinSectionProps> = ({
                 <Link
                   key={role.id}
                   to={`/join?type=${role.id}`}
-                  className={`group p-5 border flex flex-col justify-between gap-4 transition-all duration-300 ${
-                    isPrimary
-                      ? "bg-gradient-to-br from-[#D7B65A] to-[#C29C42] border-[#E4C77B] text-[#07111F] hover:brightness-105 shadow-lg shadow-[#C9A961]/15"
-                      : "bg-[#09182F]/85 border-[rgba(245,241,232,0.16)] text-[#F5F1E8] hover:border-[#C9A961] hover:bg-[#102446]"
+                  className={`group lia-card-interactive relative overflow-hidden p-6 flex flex-col justify-between gap-5 ${
+                    isPrimary ? "border-[#C9A961]/55" : ""
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <span
-                      className={`w-9 h-9 shrink-0 flex items-center justify-center border ${
-                        isPrimary
-                          ? "bg-[#07111F] border-[#07111F] text-[#E4C77B]"
-                          : "bg-[#07111F]/80 border-[rgba(245,241,232,0.16)] text-[#C9A961]"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </span>
-                    <span
-                      className={`font-nav text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                        isPrimary ? "text-[#07111F]/80" : "text-[#C9A961]"
-                      }`}
-                    >
-                      {role.badge}
-                    </span>
-                  </div>
+                  {isPrimary && (
+                    <span className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#A68238] via-[#E4C77B] to-[#A68238]" />
+                  )}
 
-                  <div>
-                    <h3 className="font-display text-xl font-semibold leading-snug">
-                      {role.title}
-                    </h3>
-                    <p
-                      className={`text-xs mt-1 ${
-                        isPrimary ? "text-[#07111F]/80" : "text-[#9DB0C4]"
-                      }`}
-                    >
-                      {role.commitment}
-                    </p>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="w-10 h-10 shrink-0 flex items-center justify-center bg-[#07111F]/90 border border-[rgba(245,241,232,0.16)] text-[#E4C77B] transition-colors group-hover:border-[#C9A961]">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                        {role.badge}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F5F1E8] group-hover:text-[#E4C77B] transition-colors leading-snug">
+                        {role.title}
+                      </h3>
+                      <p className="text-xs text-[#9DB0C4] mt-1.5 leading-relaxed">
+                        {role.commitment}
+                      </p>
+                    </div>
                   </div>
 
                   <div
-                    className={`pt-3 border-t flex items-center justify-between font-nav text-[11px] font-semibold uppercase tracking-[0.12em] ${
-                      isPrimary
-                        ? "border-[#07111F]/15 text-[#07111F]"
-                        : "border-[rgba(245,241,232,0.1)] text-[#E4C77B] group-hover:text-[#F5F1E8]"
+                    className={`w-full py-2.5 px-4 flex items-center justify-between font-nav text-[11px] font-semibold uppercase tracking-[0.12em] transition-all ${
+                      isPrimary ? "lia-btn-solid" : "lia-btn-outline"
                     }`}
                   >
                     <span>{role.buttonLabel}</span>
