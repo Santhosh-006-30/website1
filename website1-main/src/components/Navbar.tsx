@@ -65,6 +65,16 @@ const NAV_ITEMS: NavItem[] = [
       { label: "5-A-Side Kids Football", to: "/flagships#kids-football-tournament" },
     ],
   },
+  {
+    label: "BULLETINS",
+    to: "/bulletins",
+    matchPaths: ["/bulletins"],
+    dropdown: [
+      { label: "Tenure 26–27 (Current)", to: "/bulletins?tenure=2026-27" },
+      { label: "Tenure 25–26", to: "/bulletins?tenure=2025-26" },
+      { label: "Tenure 24–25", to: "/bulletins?tenure=2024-25" },
+    ],
+  },
   { label: "GALLERY", to: "/gallery", matchPaths: ["/gallery"] },
   { label: "CONTACT", to: "/contact", matchPaths: ["/contact"] },
 ];
@@ -150,7 +160,7 @@ export const Navbar = (_props: NavbarProps) => {
         {/* Desktop Nav Links (Rotaract GCT style) */}
         <nav
           aria-label="Main Navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-8 2xl:gap-10"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 2xl:gap-8"
         >
           {NAV_ITEMS.map((item) => {
             const active = isItemActive(item);

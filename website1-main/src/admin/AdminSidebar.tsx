@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Calendar, CalendarClock, FileText, FolderKanban, Image,
   Users, Globe, Settings, LogOut, ChevronLeft, ChevronRight,
-  Shield, Menu, X, Activity, UserCog, User, Briefcase, BarChart3, Inbox, Handshake
+  Shield, Menu, X, Activity, UserCog, User, Briefcase, BarChart3, Inbox, Handshake, BookOpen
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
@@ -30,6 +30,7 @@ function SidebarContent({ collapsed, onLogout }: SidebarContentProps) {
     { to: '/admin/projects', icon: <FolderKanban className="w-5 h-5" />, label: 'Projects' },
     { to: '/admin/careers', icon: <Briefcase className="w-5 h-5" />, label: 'Careers' },
     { to: '/admin/gallery', icon: <Image className="w-5 h-5" />, label: 'Gallery' },
+    { to: '/admin/bulletins', icon: <BookOpen className="w-5 h-5" />, label: 'Bulletins' },
     { to: '/admin/team', icon: <Users className="w-5 h-5" />, label: 'Leadership' },
     { to: '/admin/partners', icon: <Handshake className="w-5 h-5" />, label: 'NGOs & Partners' },
     { to: '/admin/submissions', icon: <Inbox className="w-5 h-5" />, label: 'Submissions' },

@@ -55,6 +55,7 @@ export const Footer = (_props: FooterProps) => {
               <li><Link to="/events" className="hover:text-[#C9A961] transition-colors">Events</Link></li>
               <li><Link to="/projects" className="hover:text-[#C9A961] transition-colors">Projects</Link></li>
               <li><Link to="/flagships" className="hover:text-[#C9A961] transition-colors">Flagships</Link></li>
+              <li><Link to="/bulletins" className="hover:text-[#C9A961] transition-colors">Bulletins</Link></li>
               <li><Link to="/gallery" className="hover:text-[#C9A961] transition-colors">Gallery</Link></li>
               <li><Link to="/contact" className="hover:text-[#C9A961] transition-colors">Contact</Link></li>
               <li><Link to="/join" className="hover:text-[#C9A961] transition-colors">Join</Link></li>

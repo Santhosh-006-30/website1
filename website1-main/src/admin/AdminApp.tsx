@@ -13,6 +13,7 @@ import { PostForm } from './posts/PostForm';
 import { ProjectManager } from './projects/ProjectManager';
 import { ProjectForm } from './projects/ProjectForm';
 import { GalleryManager } from './gallery/GalleryManager';
+import { BulletinsManager } from './bulletins/BulletinsManager';
 import { TeamManager } from './team/TeamManager';
 import { TeamMemberForm } from './team/TeamMemberForm';
 import { ContentManager } from './content/ContentManager';
@@ -77,6 +78,9 @@ export const AdminApp: React.FC = () => {
 
         {/* Photo Gallery CMS */}
         <Route path="gallery" element={<GalleryManager />} />
+
+        {/* Monthly Bulletins CMS */}
+        <Route path="bulletins" element={<BulletinsManager />} />
 
         {/* Team & Leadership CMS */}
         <Route path="team" element={<TeamManager />} />

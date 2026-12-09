@@ -102,6 +102,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         url: '/flagships',
       },
       {
+        id: 'page-bulletins',
+        title: 'Bulletins',
+        subtitle: 'Monthly editions & archives by tenure (26–27, 25–26, 24–25)',
+        category: 'Pages',
+        icon: <FileText className="w-4 h-4 text-[#C9A961]" />,
+        url: '/bulletins',
+      },
+      {
         id: 'page-gallery',
         title: 'Gallery',
         subtitle: 'Photo albums and event archives',

@@ -12,6 +12,7 @@ import { AnalyticsTracker } from './components/AnalyticsTracker';
 const AdminApp = lazy(() => import('./admin/AdminApp').then(m => ({ default: m.AdminApp })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const FlagshipsPage = lazy(() => import('./components/FlagshipsPage').then(m => ({ default: m.FlagshipsPage })));
+const BulletinsPage = lazy(() => import('./components/BulletinsPage').then(m => ({ default: m.BulletinsPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
 const JoinPage = lazy(() => import('./components/JoinPage').then(m => ({ default: m.JoinPage })));
 const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ default: m.CareersPage })));
@@ -46,6 +47,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/impact" element={<Navigate to="/about" replace />} />
                   <Route path="/flagships" element={<FlagshipsPage />} />
+                  <Route path="/bulletins" element={<BulletinsPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/join" element={<JoinPage />} />
                   <Route path="/careers" element={<CareersPage />} />
