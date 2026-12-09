@@ -6,6 +6,8 @@ const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 const MAX_PDF_SIZE_MB = 20;
 const MAX_PDF_SIZE_BYTES = MAX_PDF_SIZE_MB * 1024 * 1024;
+const MAX_BULLETIN_PDF_SIZE_MB = 50;
+const MAX_BULLETIN_PDF_SIZE_BYTES = MAX_BULLETIN_PDF_SIZE_MB * 1024 * 1024;
 
 export type StorageBucket = 'event-images' | 'project-images' | 'gallery-images' | 'team-images' | 'meeting-minutes' | 'partner-logos';
 
@@ -152,6 +154,52 @@ export async function uploadMeetingMinutes(
     .from('meeting-minutes')
     .upload(storagePath, file, {
       cacheControl: '3600',
+      upsert: false,
+    });
+
+  if (uploadError) {
+    throw new Error(`Upload failed: ${uploadError.message}`);
+  }
+
+  const { data: urlData } = supabase.storage.from('meeting-minutes').getPublicUrl(storagePath);
+
+  if (!urlData?.publicUrl) {
+    throw new Error('Failed to get public URL after upload.');
+  }
+
+  return {
+    url: urlData.publicUrl,
+    storagePath,
+  };
+}
+
+/**
+ * Validate and upload a monthly bulletin PDF file from local system to public Supabase Storage.
+ */
+export async function uploadBulletinPdf(
+  bulletinId: string,
+  file: File
+): Promise<UploadResult> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  const isPdfMime = file.type === 'application/pdf';
+  const isPdfExt = file.name.toLowerCase().endsWith('.pdf');
+  if (!isPdfMime && !isPdfExt) {
+    throw new Error(`Invalid file type: ${file.type || file.name}. Please upload a PDF (.pdf) file.`);
+  }
+  if (file.size > MAX_BULLETIN_PDF_SIZE_BYTES) {
+    throw new Error(
+      `Bulletin PDF is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum is ${MAX_BULLETIN_PDF_SIZE_MB} MB.`
+    );
+  }
+
+  const storagePath = `bulletins/${generateSafeStoragePath('meeting-minutes', bulletinId, file)}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('meeting-minutes')
+    .upload(storagePath, file, {
+      cacheControl: '3600',
+      contentType: 'application/pdf',
       upsert: false,
     });
 

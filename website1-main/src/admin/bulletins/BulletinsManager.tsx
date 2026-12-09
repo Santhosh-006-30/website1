@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   BookOpen,
+  Check,
   Eye,
   EyeOff,
   ExternalLink,
+  FileText,
   Pencil,
   Plus,
   RefreshCw,
+  Share2,
   Trash2,
   Upload,
   X,
@@ -17,7 +20,7 @@ import {
   type BulletinEdition,
 } from '../../data/bulletins';
 import { adminGetBulletins, adminSaveBulletins } from '../../services/bulletins';
-import { uploadImage, validateImageFile } from '../../services/storage';
+import { uploadBulletinPdf, uploadImage, validateImageFile } from '../../services/storage';
 import { useAuth } from '../../contexts/AuthContext';
 import { ConfirmDialog } from '../shared/ConfirmDialog';
 import { EmptyState } from '../shared/EmptyState';
@@ -78,6 +81,9 @@ export const BulletinsManager: React.FC = () => {
   const [form, setForm] = useState<BulletinEdition>(EMPTY_FORM);
   const [highlightsText, setHighlightsText] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [uploadingEn, setUploadingEn] = useState(false);
+  const [uploadingTa, setUploadingTa] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<BulletinEdition | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -135,6 +141,48 @@ export const BulletinsManager: React.FC = () => {
     } finally {
       setUploading(false);
       e.target.value = '';
+    }
+  };
+
+  const handlePdfUpload = async (
+    lang: 'en' | 'ta',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (lang === 'en') setUploadingEn(true);
+    else setUploadingTa(true);
+
+    try {
+      const entityKey = editingId || form.id || `bulletin-${Date.now()}`;
+      const res = await uploadBulletinPdf(entityKey, file);
+      setForm((prev) => ({
+        ...prev,
+        ...(lang === 'en' ? { englishUrl: res.url } : { tamilUrl: res.url }),
+      }));
+      showToast.success(
+        `${lang === 'en' ? 'English' : 'Tamil'} bulletin PDF uploaded`
+      );
+    } catch (err: any) {
+      showToast.error(err.message || 'Bulletin PDF upload failed');
+    } finally {
+      if (lang === 'en') setUploadingEn(false);
+      else setUploadingTa(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleCopyShareLink = async (item: BulletinEdition) => {
+    const url = `${window.location.origin}/bulletins?tenure=${encodeURIComponent(
+      item.tenure
+    )}&issue=${encodeURIComponent(item.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(item.id);
+      showToast.success('Website bulletin link copied');
+      setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
+    } catch {
+      showToast.error('Could not copy link');
     }
   };
 
@@ -235,14 +283,24 @@ export const BulletinsManager: React.FC = () => {
           </button>
 
           {canWrite && (
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D7B65A] text-[#07111F] text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Bulletin</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-[#D7B65A] text-xs font-semibold border border-[#D7B65A]/40 transition-all cursor-pointer"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Upload Bulletin PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#D7B65A] text-[#07111F] text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Bulletin</span>
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -341,6 +399,18 @@ export const BulletinsManager: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyShareLink(item)}
+                    title="Copy shareable website link"
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#D7B65A] cursor-pointer"
+                  >
+                    {copiedId === item.id ? (
+                      <Check className="w-4 h-4 text-emerald-400" />
+                    ) : (
+                      <Share2 className="w-4 h-4" />
+                    )}
+                  </button>
                   {canWrite && (
                     <>
                       <button
@@ -493,26 +563,52 @@ export const BulletinsManager: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  English Flipbook / PDF URL
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-medium text-slate-300">
+                    English Bulletin (PDF Upload or URL)
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D7B65A]/15 hover:bg-[#D7B65A]/25 border border-[#D7B65A]/35 text-[11px] font-semibold text-[#D7B65A] cursor-pointer">
+                    <FileText className="w-3 h-3" />
+                    <span>{uploadingEn ? 'Uploading...' : 'Upload PDF'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      disabled={uploadingEn}
+                      onChange={(e) => void handlePdfUpload('en', e)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={form.englishUrl || ''}
                   onChange={(e) => setForm({ ...form, englishUrl: e.target.value })}
-                  placeholder="https://online.pubhtml5.com/..."
+                  placeholder="Upload PDF or paste PubHTML5 / PDF link"
                   className="w-full px-3 py-2 rounded-lg bg-[#07111F] border border-white/10 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">
-                  Tamil Flipbook / PDF URL
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <label className="block text-xs font-medium text-slate-300">
+                    Tamil Bulletin (PDF Upload or URL)
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/8 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-slate-200 cursor-pointer">
+                    <FileText className="w-3 h-3" />
+                    <span>{uploadingTa ? 'Uploading...' : 'Upload PDF'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      disabled={uploadingTa}
+                      onChange={(e) => void handlePdfUpload('ta', e)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={form.tamilUrl || ''}
                   onChange={(e) => setForm({ ...form, tamilUrl: e.target.value })}
-                  placeholder="https://online.pubhtml5.com/..."
+                  placeholder="Upload PDF or paste PubHTML5 / PDF link"
                   className="w-full px-3 py-2 rounded-lg bg-[#07111F] border border-white/10 text-sm text-white"
                 />
               </div>

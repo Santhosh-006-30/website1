@@ -3,9 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   Calendar,
+  Check,
   ChevronRight,
+  Download,
   ExternalLink,
   FileText,
+  Share2,
   Sparkles,
   User,
   X,
@@ -203,9 +206,11 @@ const BulletinRow: React.FC<BulletinRowProps> = ({
     return () => observer.disconnect();
   }, []);
 
+  const isPdfUrl = (url?: string) => Boolean(url && /\.pdf(\?.*)?$/i.test(url));
+
   const handleOpenEdition = (lang: 'en' | 'ta') => {
     const url = lang === 'en' ? bulletin.englishUrl : bulletin.tamilUrl;
-    if (url && /^https?:\/\//i.test(url)) {
+    if (url && /^https?:\/\//i.test(url) && !isPdfUrl(url)) {
       window.open(url, '_blank', 'noopener,noreferrer');
       return;
     }
@@ -360,8 +365,10 @@ export const BulletinsPage: React.FC = () => {
     bulletin: BulletinEdition;
     lang: 'en' | 'ta';
   } | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const tenureParam = searchParams.get('tenure');
+  const issueParam = searchParams.get('issue');
   const validTenures = BULLETIN_TENURES.map((t) => t.id);
   const selectedTenure =
     tenureParam && validTenures.includes(tenureParam)
@@ -380,6 +387,14 @@ export const BulletinsPage: React.FC = () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!issueParam || bulletins.length === 0) return;
+    const found = bulletins.find((b) => b.id === issueParam);
+    if (found) {
+      setActiveEdition({ bulletin: found, lang: 'en' });
+    }
+  }, [issueParam, bulletins]);
 
   useEffect(() => {
     if (!activeEdition) return;
@@ -656,27 +671,82 @@ export const BulletinsPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Direct File / Flipbook Link if configured */}
-                {(activeEdition.lang === 'en'
-                  ? activeEdition.bulletin.englishUrl
-                  : activeEdition.bulletin.tamilUrl) && (
-                  <div className="pt-2">
-                    <a
-                      href={
-                        activeEdition.lang === 'en'
-                          ? activeEdition.bulletin.englishUrl
-                          : activeEdition.bulletin.tamilUrl
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-nav text-xs font-semibold uppercase tracking-[0.1em] bg-gradient-to-r from-[#E4C77B] via-[#C9A961] to-[#A68238] text-[#060E1B] hover:brightness-110 transition-all"
-                    >
-                      <FileText className="w-4 h-4" aria-hidden="true" />
-                      <span>Open Full Publication</span>
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
+                {/* Direct File / Flipbook Link + Embedded PDF Viewer + Share Link */}
+                {(() => {
+                  const activeUrl =
+                    activeEdition.lang === 'en'
+                      ? activeEdition.bulletin.englishUrl
+                      : activeEdition.bulletin.tamilUrl;
+                  const isPdf = Boolean(activeUrl && /\.pdf(\?.*)?$/i.test(activeUrl));
+
+                  return (
+                    <div className="pt-2 space-y-4">
+                      {isPdf && activeUrl && (
+                        <div className="rounded-xl overflow-hidden border border-[rgba(201,169,97,0.3)] bg-[#040A14]">
+                          <iframe
+                            src={`${activeUrl}#view=FitH`}
+                            title={`${activeEdition.bulletin.title} PDF`}
+                            className="w-full h-[360px] sm:h-[420px]"
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {activeUrl && (
+                          <>
+                            <a
+                              href={activeUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-nav text-xs font-semibold uppercase tracking-[0.08em] bg-gradient-to-r from-[#E4C77B] via-[#C9A961] to-[#A68238] text-[#060E1B] hover:brightness-110 transition-all"
+                            >
+                              <FileText className="w-4 h-4" aria-hidden="true" />
+                              <span>{isPdf ? 'Open Fullscreen' : 'Open Publication'}</span>
+                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                            {isPdf && (
+                              <a
+                                href={activeUrl}
+                                download
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-nav text-xs font-semibold uppercase tracking-[0.08em] bg-white/5 border border-white/15 text-[#F5F1E8] hover:border-[#C9A961] transition-all"
+                              >
+                                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Download PDF</span>
+                              </a>
+                            )}
+                          </>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const shareUrl = `${window.location.origin}/bulletins?tenure=${encodeURIComponent(
+                              activeEdition.bulletin.tenure
+                            )}&issue=${encodeURIComponent(activeEdition.bulletin.id)}`;
+                            try {
+                              await navigator.clipboard.writeText(shareUrl);
+                              setCopiedShare(true);
+                              setTimeout(() => setCopiedShare(false), 2000);
+                            } catch {}
+                          }}
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-nav text-xs font-semibold uppercase tracking-[0.08em] bg-white/5 border border-white/15 text-[#C9A961] hover:border-[#C9A961] transition-all cursor-pointer"
+                        >
+                          {copiedShare ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                              <span>Link Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Share Bulletin</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           </div>
