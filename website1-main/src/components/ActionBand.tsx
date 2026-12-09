@@ -6,8 +6,10 @@ import {
   Camera,
   CheckCircle2,
   Compass,
+  Flame,
   Mic,
   RotateCcw,
+  Shuffle,
   Sparkles,
   Trophy,
 } from "lucide-react";
@@ -168,14 +170,61 @@ const QUIZ_PROMPTS: {
   },
 ];
 
+const WEEKEND_MOMENTS = [
+  {
+    id: "turf-chai",
+    when: "Saturday · 6:30 PM",
+    title: "Floodlight 5-A-Side Turf & Race Course Chai",
+    spot: "Coimbatore Turf + Tea Debrief",
+    vibeCount: 48,
+    experienceId: "fellowship",
+  },
+  {
+    id: "design-jam",
+    when: "Sunday · 10:30 AM",
+    title: "DSLR Reel Shoot & UI Campaign Design Sprint",
+    spot: "Creator Lab with Media Team",
+    vibeCount: 39,
+    experienceId: "studio",
+  },
+  {
+    id: "mock-round",
+    when: "Friday · 7:00 PM",
+    title: "1-on-1 Resume Teardown & Mock HR Rounds",
+    spot: "Alumni & Tech Mentors",
+    vibeCount: 56,
+    experienceId: "careers",
+  },
+  {
+    id: "hill-ride",
+    when: "Sunday · 5:30 AM",
+    title: "Sunrise Valparai / Isha Foothills Group Escape",
+    spot: "20+ Cross-College Friends",
+    vibeCount: 64,
+    experienceId: "fellowship",
+  },
+  {
+    id: "stage-mic",
+    when: "District Event",
+    title: "Co-Anchoring Live in Front of 350+ Peers",
+    spot: "Rotary District 3206 Stage",
+    vibeCount: 41,
+    experienceId: "stage",
+  },
+];
+
 export const ActionBand = () => {
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState<string>("fellowship");
   const [mode, setMode] = useState<"game" | "explore" | "quiz">("game");
   const [quizAnswers, setQuizAnswers] = useState<{ hobby?: string; goal?: string }>({});
+  const [momentIndex, setMomentIndex] = useState(0);
+  const [likedMoments, setLikedMoments] = useState<Record<string, boolean>>({});
 
   const matchedId = quizAnswers.goal || quizAnswers.hobby || activeId;
   const active = EXPERIENCES.find((item) => item.id === matchedId) ?? EXPERIENCES[0];
+  const currentMoment = WEEKEND_MOMENTS[momentIndex];
+  const isMomentLiked = Boolean(likedMoments[currentMoment.id]);
 
   const handleSelectQuiz = (stepId: "hobby" | "goal", optionId: string, mapsTo: string) => {
     setQuizAnswers((prev) => ({ ...prev, [stepId]: mapsTo }));
@@ -315,6 +364,74 @@ export const ActionBand = () => {
                   </button>
                 );
               })}
+
+              {mode === "explore" && (
+                <div className="bg-[#09182F]/90 border border-[rgba(228,199,123,0.28)] p-5 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[rgba(245,241,232,0.1)]">
+                    <div>
+                      <p className="font-nav text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C9A961]">
+                        LIA Weekend Roulette
+                      </p>
+                      <p className="text-[11px] text-[#8E9DAE]">
+                        Spin to see what happens outside club hours
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextIdx = (momentIndex + 1) % WEEKEND_MOMENTS.length;
+                        setMomentIndex(nextIdx);
+                        setActiveId(WEEKEND_MOMENTS[nextIdx].experienceId);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#152D52] hover:bg-[#1C3B6B] border border-[#C9A961]/55 font-nav text-[10px] font-semibold uppercase tracking-[0.12em] text-[#E4C77B] transition-colors cursor-pointer shrink-0"
+                    >
+                      <Shuffle className="w-3 h-3" />
+                      <span>Spin Moment</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="inline-block font-nav text-[10px] font-semibold uppercase tracking-[0.12em] text-[#E4C77B]">
+                      {currentMoment.when} · {currentMoment.spot}
+                    </span>
+                    <h4 className="font-display text-xl font-semibold text-[#F5F1E8] leading-snug">
+                      {currentMoment.title}
+                    </h4>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[rgba(245,241,232,0.1)]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLikedMoments((prev) => ({
+                          ...prev,
+                          [currentMoment.id]: !prev[currentMoment.id],
+                        }))
+                      }
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-nav font-semibold uppercase tracking-[0.1em] border transition-colors cursor-pointer ${
+                        isMomentLiked
+                          ? "bg-[#C9A961] border-[#E4C77B] text-[#07111F]"
+                          : "bg-[#07111F]/80 border-[rgba(245,241,232,0.16)] text-[#CBD5E1] hover:border-[#C9A961]/60"
+                      }`}
+                    >
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>
+                        {isMomentLiked
+                          ? `Counted In (${currentMoment.vibeCount + 1})`
+                          : `I'd Join This (${currentMoment.vibeCount})`}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleJoinNow}
+                      className="font-nav text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E4C77B] hover:underline cursor-pointer"
+                    >
+                      RSVP as Guest →
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="bg-[#09182F]/90 border border-[rgba(245,241,232,0.14)] p-5 sm:p-6 space-y-5 flex-1 flex flex-col justify-between">
